@@ -1010,6 +1010,9 @@ header{margin-top:26px}
 .ains-vermenu a:hover,.ains-vermenu a:focus-visible{background:#f3f4f6}
 .ains-vermenu [aria-current]{background:#eef2ff;color:#3730a3;font-weight:600}
 .ains-vermenu p{font-size:13px;color:#4b5563;padding:8px 10px}
+.ains-vermenu .vguide{
+  margin-top:4px;border-top:1px solid #eef0f4;border-radius:0;color:#2563eb;font-size:14px
+}
 .public-annotation{
   position:fixed;inset:auto 0 calc(var(--ains-bar-height,46px) + 16px + var(--ains-keyboard-offset,0px) + env(safe-area-inset-bottom,0px));margin:0 auto;z-index:47;
   width:min(25rem,calc(100% - 24px));max-height:max(80px,calc(100dvh - 100px - var(--ains-bar-height,46px) - var(--ains-keyboard-offset,0px)));overflow:auto;padding:14px;
@@ -7125,7 +7128,7 @@ const NEXT_COPY = {
     h:'参与共创：这张图可以由你重画',
     p:[
       '你现在看到的，是一种划分方式。横轴怎么分期、纵轴分几层、看哪些关键指标、划哪些社会域和追问维度——这些都是判断，不是事实，都可以换。',
-      '点「批注」可以就地提出修正。想提交自己的框架，可以点「共创」，在 GitHub 创建个人版本并发起提案。',
+      '点「批注」可以就地提出修正。想参与改稿，可以打开左上角版本菜单里的「共创指南」。',
       '这不是设想。顶上「响应层依据」里已经有威廉姆森版——同一批事实，换一个人的框架，整张图就长成另一个样子。你现在就可以切过去看看。',
       '我们想把它做成一个共创研究平台。汇进来的框架越多，我们对人工智能经济的判断才越扎实。'
     ]
@@ -7134,7 +7137,7 @@ const NEXT_COPY = {
     h:'参与共创：这张图可以由你重画',
     p:[
       '横轴怎么分期、纵轴分几层、看哪些指标和社会域——都是判断，不是事实，都可以换。',
-      '点「批注」提出修正，点「共创」提交你自己的框架。顶上「响应层依据」里的威廉姆森版，就是换一个人的框架之后的样子。',
+      '点「批注」提出修正，在左上角版本菜单打开「共创指南」，了解如何提交自己的框架。顶上「响应层依据」里的威廉姆森版，就是换一个人的框架之后的样子。',
       '汇进来的框架越多，判断才越扎实。'
     ]
   },
@@ -7777,6 +7780,11 @@ function renderVersions(versions){
     note.textContent = '暂无其他已发布版本。';
     versionMenu.append(note);
   }
+  const guide = document.createElement('a');
+  guide.className = 'vguide';
+  guide.href = '/guide/';
+  guide.textContent = '共创指南';
+  versionMenu.append(guide);
 }
 renderVersions([{name:'主线版 · ' + MODEL_VERSION, path:'/', revision}]);
 fetch('/versions.json').then(response=>response.ok ? response.json() : []).then(versions=>{

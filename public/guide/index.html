@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在机器能力与文明进化图谱上提交批注、查看已发布版本，以及参与团队改稿。">
+  <title>共创指南 · 机器能力与文明进化</title>
+  <style>
+    :root{color-scheme:dark;background:#0c1524;color:#e9e2d6;line-height:1.75;
+      font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0}
+    main{width:min(42rem,100%);margin:auto;padding:2rem clamp(1.2rem,5vw,3.25rem) 3rem}
+    header{margin-bottom:2rem}
+    h1,h2{line-height:1.25}
+    h1{font-size:clamp(2rem,7vw,3rem);margin:1.3rem 0 .5rem;color:#f7dfb6}
+    h2{font-size:1.2rem;margin:0 0 .6rem;color:#f7dfb6}
+    p,ol{margin:.6rem 0}
+    ol{padding-inline-start:1.5rem}
+    li+li{margin-top:.4rem}
+    section{padding:1.25rem 0;border-top:1px solid #ac997945}
+    a{color:#f3d29c;text-underline-offset:.2em}
+    a:focus-visible{outline:2px solid #f3d29c;outline-offset:4px}
+    .return{display:inline-flex;min-height:44px;align-items:center;font-size:.95rem}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a class="return" href="/">返回图谱</a>
+      <h1>共创指南</h1>
+      <p>《机器能力与文明进化》是一份可以修订的概念模型。欢迎指出你认为不准确的地方，补充依据，或提出另一种划分方式。阅读和批注都无需 GitHub 账号。</p>
+    </header>
+
+    <section aria-labelledby="feedback">
+      <h2 id="feedback">在图上留批注</h2>
+      <ol>
+        <li>直接在底部白色批注条输入。意见针对某个节点时，点左侧定位图标，再点图上的对象。你也可以从对象的说明卡进入批注。</li>
+        <li>写清楚<strong>建议改什么、为什么</strong>，有出处时可附链接。例如「建议调整这个阶段的起点，因为这份历史资料把它放在更晚的时期」。</li>
+        <li>想用语音时，点麦克风，按提示完成人机验证后录音，每次最多 30 秒。转写内容会填回输入框，你可以修改。维护者收到的是你确认后提交的文字。</li>
+        <li>点批注条右侧的按钮打开提交抽屉，点「提交批注」。看到「已提交」就表示维护者已收到。也可以复制定位链接，把你看到的版本和节点发给别人。</li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="versions">
+      <h2 id="versions">查看已发布版本</h2>
+      <p>点左上角的版本按钮，可以打开主线和维护者已发布的分支快照。每条批注都会带上提交时的版本和节点。图谱内的「响应层依据」用于切换理论框架。</p>
+    </section>
+
+    <section aria-labelledby="contribute">
+      <h2 id="contribute">参与改稿</h2>
+      <p>已获得仓库权限的共创者可以在 <a href="https://github.com/tri-ains/ains">团队私有仓</a> 新建分支，提交 Pull Request。请说明改了哪条主张、依据是什么、影响哪些节点。若改稿源于一条批注，可以把定位链接放进提案。</p>
+      <p>维护者审核后，可以把某次分支提交发布为可分享的版本。想参与改稿的读者，可以先在图上留一条建议。</p>
+    </section>
+  </main>
+</body>
+</html>
