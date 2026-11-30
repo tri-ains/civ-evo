@@ -945,6 +945,17 @@ footer{
       点击），写进 §D2 的退让顺序里，那里是按"还剩多少空间"判的，不是按机型判的。 */
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 
+.floating-review{
+  position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));
+  z-index:8;min-height:44px;padding:0 .9rem;border:1px solid #ffdda7;border-radius:24px;
+  font:600 .95rem system-ui,sans-serif;color:#162034;background:#edc486;cursor:pointer;
+  box-shadow:0 5px 20px #040813ad
+}
+.floating-review[aria-pressed="true"]{background:#15223a;color:#ffdda7}
+.floating-review:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#publishedVersionPicker{
+  color:#f2e5cf;background:#152039;border:0;border-radius:3px;font:inherit;margin-inline-start:.35rem
+}
 .public-link{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
 .public-annotation{
   width:min(32rem,calc(100% - 2rem));max-height:calc(100% - 2rem);margin:auto;overflow:auto;
@@ -969,7 +980,10 @@ footer{
 #publishedVersions[hidden]{display:none}
 .public-annotation-actions button:first-child{background:#edc486;color:#172130}
 .public-annotation :focus-visible,.public-link:focus-visible{outline:2px solid #ffda90;outline-offset:3px}
-@media(max-width:640px){footer .controls{width:100%;flex-wrap:wrap;gap:6px}}
+@media(max-width:640px){
+  footer .controls{width:100%;flex-wrap:wrap;gap:6px}
+  .floating-review{bottom:calc(104px + env(safe-area-inset-bottom));right:12px}
+}
 </style>
 </head>
 <body>
@@ -1115,10 +1129,9 @@ footer{
     </div>
     <div class="controls">
       <!-- 共创评审入口：开启后点图上任意对象即就地批注。未配置后端时它会自己说明原因 -->
-      <button class="ctl" id="btnReview" type="button" aria-pressed="false" title="开启后，点击图上任意对象即可就地批注">批注</button>
       <span class="ctl public-link" id="publicVersion" title="发布版本"></span>
-      <label class="ctl public-link" id="publishedVersions" hidden>已发布版本
-        <select id="publishedVersionPicker" aria-label="已发布版本"></select>
+      <label class="ctl public-link" id="publishedVersions">已发布版本
+        <select id="publishedVersionPicker" aria-label="已发布版本"><option value="/">主线 · v4.3</option></select>
       </label>
       <button class="ctl hidden" id="cpPreset">自动化 × 智力</button>
       <button class="ctl" id="btnCompare" aria-pressed="false">双光柱对比</button>
@@ -1174,6 +1187,7 @@ footer{
 </div>
 
 
+<button id="btnReview" class="floating-review" type="button" aria-pressed="false">＋ 写批注</button>
 <dialog id="ann" class="public-annotation" aria-labelledby="publicAnnotationTitle">
   <form method="dialog"><button type="submit" class="public-annotation-close" aria-label="关闭批注">×</button></form>
   <h2 id="publicAnnotationTitle"></h2>
@@ -1185,6 +1199,8 @@ footer{
     <div id="publicAnnotationChallenge"></div>
     <div class="public-annotation-actions">
       <button id="publicAnnotationSubmit" type="submit" disabled>提交批注</button>
+      <button id="publicAnnotationPick" type="button">选图上节点</button>
+      <button id="publicAnnotationVoice" type="button" hidden>开始录音</button>
       <button id="publicAnnotationCopy" type="button">复制定位链接</button>
     </div>
     <p id="publicAnnotationStatus" role="status" aria-live="polite"></p>
@@ -6413,7 +6429,7 @@ svg.addEventListener('pointerup', e=>{
 function activate(key, e){
   if(key==='focus:toggle'){  setFocus(!state.focus); return; }
   if(key==='focus:collapse'){ setFocus(false);       return; }
-  if(review.on){ openAnnotate(key); return; }   // 批注模式下点哪里就批注哪里
+  if(review.on){ review.on = false; syncReviewBtn(); openAnnotate(key); return; }   // 批注模式下点哪里就批注哪里
   openModal(key);
 }
 function setFocus(on){
@@ -7376,7 +7392,7 @@ let turnstileReady;
 
 function syncReviewBtn(){
   btnReview.setAttribute('aria-pressed', String(review.on));
-  btnReview.textContent = review.on ? '批注中 · 点图定位' : '批注';
+  btnReview.textContent = review.on ? '点图定位 · 取消' : '＋ 写批注';
 }
 
 function annotationLink(item){
@@ -7429,14 +7445,17 @@ function openAnnotate(key){
     if(!annEl.open || annotation !== item) return;
     challengeId = window.turnstile.render('#publicAnnotationChallenge', {
       sitekey: '0x4AAAAAAGZYj6DD1bTJKny-', action: 'annotation',
-      callback(token){ challengeToken = token; annotationSubmit.disabled = false; },
+      callback(token){ challengeToken = token; annotationSubmit.disabled = Boolean(recording || transcribing); },
       'expired-callback'(){ challengeToken = ''; annotationSubmit.disabled = true; },
       'error-callback'(){ annotationStatus.textContent = '人机验证加载失败，请关闭后重开批注。'; }
     });
   }).catch(()=>{ if(annotation === item) annotationStatus.textContent = '人机验证加载失败，请关闭后重开批注。'; });
 }
 
-annEl.addEventListener('close', clearChallenge);
+annEl.addEventListener('close', ()=>{
+  clearChallenge();
+  if(recording) stopRecording(recording, false);
+});
 annotationBody.addEventListener('input', ()=>{
   drafts.set(annotation.draftKey, {id: annotation.id, body: annotationBody.value});
 });
@@ -7450,7 +7469,7 @@ annotationForm.addEventListener('submit', async event=>{
   event.preventDefault();
   const item = annotation;
   const body = annotationBody.value.trim();
-  if(!body || !challengeToken) return;
+  if(!body || !challengeToken || recording || transcribing) return;
   annotationSubmit.disabled = true;
   annotationStatus.textContent = '提交中…';
   try{
@@ -7473,14 +7492,153 @@ annotationForm.addEventListener('submit', async event=>{
   }finally{
     if(annEl.open && annotation?.draftKey === item.draftKey && challengeId !== undefined){
       challengeToken = '';
+      updateVoiceControls();
       window.turnstile.reset(challengeId);
     }
   }
 });
 
+const voiceButton = document.getElementById('publicAnnotationVoice');
+const voiceAvailable = navigator.mediaDevices?.getUserMedia && window.MediaRecorder &&
+  window.AudioContext && window.OfflineAudioContext;
+let recording;
+let transcribing = false;
+
+function updateVoiceControls(){
+  voiceButton.disabled = transcribing;
+  voiceButton.textContent = recording ? '结束录音' : '开始录音';
+  annotationSubmit.disabled = !challengeToken || Boolean(recording || transcribing);
+}
+
+function stopRecording(session, useAudio){
+  session.useAudio = useAudio;
+  clearTimeout(session.timeout);
+  if(session.recorder.state !== 'inactive') session.recorder.stop();
+  session.stream.getTracks().forEach(track=>track.stop());
+  if(recording === session) recording = undefined;
+  updateVoiceControls();
+}
+
+async function asWav(blob){
+  const decoder = new AudioContext();
+  try{
+    const decoded = await decoder.decodeAudioData(await blob.arrayBuffer());
+    const rate = 16000;
+    const length = Math.min(rate * 30, Math.ceil(decoded.duration * rate));
+    const offline = new OfflineAudioContext(1, length, rate);
+    const source = offline.createBufferSource();
+    source.buffer = decoded;
+    source.connect(offline.destination);
+    source.start();
+    const data = (await offline.startRendering()).getChannelData(0);
+    const wav = new DataView(new ArrayBuffer(44 + data.length * 2));
+    wav.setUint32(0, 0x52494646);  // RIFF
+    wav.setUint32(4, 36 + data.length * 2, true);
+    wav.setUint32(8, 0x57415645);  // WAVE
+    wav.setUint32(12, 0x666d7420); // fmt
+    wav.setUint32(16, 16, true);
+    wav.setUint16(20, 1, true);
+    wav.setUint16(22, 1, true);
+    wav.setUint32(24, rate, true);
+    wav.setUint32(28, rate * 2, true);
+    wav.setUint16(32, 2, true);
+    wav.setUint16(34, 16, true);
+    wav.setUint32(36, 0x64617461); // data
+    wav.setUint32(40, data.length * 2, true);
+    for(let index = 0; index < data.length; index++){
+      const value = Math.max(-1, Math.min(1, data[index]));
+      wav.setInt16(44 + index * 2, value < 0 ? value * 32768 : value * 32767, true);
+    }
+    return new Blob([wav], {type:'audio/wav'});
+  }finally{
+    await decoder.close();
+  }
+}
+
+async function insertTranscript(session){
+  if(!session.useAudio || !annEl.open || annotation !== session.item) return;
+  if(!challengeToken){
+    annotationStatus.textContent = '请重新完成人机验证后录音。';
+    return;
+  }
+  const token = challengeToken;
+  challengeToken = '';
+  transcribing = true;
+  updateVoiceControls();
+  annotationStatus.textContent = '正在转写…';
+  try{
+    const audio = await asWav(new Blob(session.chunks,{type: session.recorder.mimeType}));
+    if(!annEl.open || annotation !== session.item) return;
+    const response = await fetch('/api/transcribe', {
+      method:'POST', headers:{'X-Turnstile-Token':token}, body:audio
+    });
+    const result = await response.json();
+    if(!response.ok) throw new Error(result.error);
+    if(annEl.open && annotation === session.item){
+      annotationBody.value = [annotationBody.value.trim(), result.text].filter(Boolean).join('\n').slice(0, 3000);
+      annotationBody.dispatchEvent(new Event('input'));
+      annotationStatus.textContent = '转写完成。核对文字后再提交。';
+      annotationBody.focus();
+    }
+  }catch(error){
+    if(annEl.open && annotation === session.item) annotationStatus.textContent = error.message || '转写失败，仍可输入文字。';
+  }finally{
+    transcribing = false;
+    if(annEl.open && annotation === session.item && challengeId !== undefined) window.turnstile.reset(challengeId);
+    updateVoiceControls();
+  }
+}
+
+if(voiceAvailable){
+  voiceButton.hidden = false;
+  voiceButton.addEventListener('click', async ()=>{
+    if(recording){
+      stopRecording(recording, true);
+      return;
+    }
+    if(!challengeToken){
+      annotationStatus.textContent = '请先完成人机验证，再开始录音。';
+      return;
+    }
+    const item = annotation;
+    voiceButton.disabled = true;
+    let stream;
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      if(!annEl.open || annotation !== item){
+        stream.getTracks().forEach(track=>track.stop());
+        return;
+      }
+      const recorder = new MediaRecorder(stream);
+      const session = {stream, recorder, item, chunks:[], useAudio:false};
+      recorder.addEventListener('dataavailable', event=>{ if(event.data.size) session.chunks.push(event.data); });
+      recorder.addEventListener('stop', ()=>insertTranscript(session), {once:true});
+      recorder.start();
+      recording = session;
+      session.timeout = setTimeout(()=>stopRecording(session, true), 30_000);
+      annotationStatus.textContent = '正在录音，最长 30 秒。';
+    }catch{
+      stream?.getTracks().forEach(track=>track.stop());
+      if(annEl.open && annotation === item) annotationStatus.textContent = '无法使用麦克风，仍可输入文字。';
+    }finally{
+      updateVoiceControls();
+    }
+  });
+}
+
 btnReview.addEventListener('click', ()=>{
   userTookOver();
-  review.on = !review.on;
+  if(review.on){
+    review.on = false;
+    syncReviewBtn();
+    return;
+  }
+  openAnnotate('global');
+});
+document.getElementById('publicAnnotationPick').addEventListener('click', ()=>{
+  closeModal();
+  annEl.close();
+  review.on = true;
   syncReviewBtn();
 });
 document.getElementById('mAnnotate').addEventListener('click', ()=>{
@@ -7490,8 +7648,9 @@ annEl.addEventListener('click', event=>{ if(event.target === annEl) annEl.close(
 
 document.getElementById('publicVersion').textContent = MODEL_VERSION;
 fetch('/versions.json').then(response => response.ok ? response.json() : []).then(versions=>{
-  if(versions.length < 2) return;
+  if(!Array.isArray(versions) || !versions.length) return;
   const picker = document.getElementById('publishedVersionPicker');
+  picker.replaceChildren();
   for(const version of versions){
     const url = new URL(version.path, location.origin);
     if(url.origin !== location.origin) continue;
@@ -7499,7 +7658,6 @@ fetch('/versions.json').then(response => response.ok ? response.json() : []).the
     picker.add(option);
   }
   picker.addEventListener('change', ()=>location.assign(picker.value));
-  document.getElementById('publishedVersions').hidden = false;
 }).catch(()=>{});
 
 function openAnnotationLink(){
