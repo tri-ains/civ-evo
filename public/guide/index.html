@@ -20,7 +20,14 @@
     li+li{margin-top:.4rem}
     section{padding:1.25rem 0;border-top:1px solid #ac997945}
     a{color:#f3d29c;text-underline-offset:.2em}
-    a:focus-visible{outline:2px solid #f3d29c;outline-offset:4px}
+    a:focus-visible,button:focus-visible{outline:2px solid #f3d29c;outline-offset:4px}
+    .prompt{padding:1rem 1.1rem;border:1px solid #ac997945;border-radius:.65rem;background:#142139}
+    .prompt blockquote{margin:0;overflow-wrap:anywhere}
+    .prompt blockquote p:first-child{margin-top:0}
+    .prompt-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;margin-top:.8rem}
+    .prompt-actions button{padding:.45rem .8rem;min-height:44px;border:1px solid #e7c792;
+      border-radius:.4rem;background:#edc486;color:#172130;font:inherit;cursor:pointer}
+    .prompt-actions [role="status"]{font-size:.9rem;color:#e9e2d6}
     .return{display:inline-flex;min-height:44px;align-items:center;font-size:.95rem}
   </style>
 </head>
@@ -49,9 +56,36 @@
 
     <section aria-labelledby="contribute">
       <h2 id="contribute">参与改稿</h2>
-      <p>已获得仓库权限的共创者可以在 <a href="https://github.com/tri-ains/ains">团队私有仓</a> 新建分支，提交 Pull Request。请说明改了哪条主张、依据是什么、影响哪些节点。若改稿源于一条批注，可以把定位链接放进提案。</p>
-      <p>维护者审核后，可以把某次分支提交发布为可分享的版本。想参与改稿的读者，可以先在图上留一条建议。</p>
+      <p>复制下面这段发给你的 Agent，把自己的想法和节点链接填进去。</p>
+      <div class="prompt">
+        <blockquote id="contributionPrompt">
+          <p>和我一起改《机器能力与文明进化》图谱（https://tri-ains.pages.dev/）。我想改的是【写下你的想法】，对应的图谱节点是【粘贴定位链接，可选】。</p>
+          <p>请先找出当前的主张，再写一份简短提案，说明建议改成什么、依据是什么、会影响哪些节点。无法确认的地方请标出来。如果你已能写入团队私有仓 tri-ains/ains，等我确认提案后，在新分支改稿并提交 PR，保留主线供维护者审核。如果没有仓库写入权限，请把提案整理成一条可直接粘贴到图谱批注里的文字。需要看效果时，可以用公开页面做一份本地预览。</p>
+        </blockquote>
+        <div class="prompt-actions">
+          <button id="copyPrompt" type="button">复制提示词</button>
+          <span id="copyStatus" role="status"></span>
+        </div>
+      </div>
     </section>
   </main>
+  <script>
+    const promptText = document.getElementById('contributionPrompt');
+    const copyStatus = document.getElementById('copyStatus');
+    document.getElementById('copyPrompt').addEventListener('click', async () => {
+      const text = Array.from(promptText.querySelectorAll('p'), paragraph => paragraph.textContent.trim()).join('\n\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        copyStatus.textContent = '已复制提示词。';
+      } catch {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(promptText);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        copyStatus.textContent = '已选中提示词，可以手动复制。';
+      }
+    });
+  </script>
 </body>
 </html>
