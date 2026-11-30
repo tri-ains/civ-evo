@@ -2,7 +2,7 @@ export default {
   fetch(request) {
     const destination = new URL(request.url);
     destination.protocol = 'https:';
-    destination.host = 'civil-map-1fq.pages.dev';
+    destination.host = 'civ-evo.pages.dev';
     if (request.method === 'GET' || request.method === 'HEAD') {
       return Response.redirect(destination.toString(), 308);
     }
