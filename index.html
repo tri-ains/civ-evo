@@ -946,7 +946,7 @@ footer{
 
 .public-link{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
 .public-annotation{
-  width:min(32rem,calc(100% - 2rem));max-height:calc(100% - 2rem);overflow:auto;
+  width:min(32rem,calc(100% - 2rem));max-height:calc(100% - 2rem);margin:auto;overflow:auto;
   padding:1.5rem;border:1px solid #ad8958;border-radius:12px;color:#f2e5cf;background:#111b2d;
   box-shadow:0 18px 70px #0009;font:1rem/1.6 system-ui,sans-serif
 }
@@ -964,7 +964,7 @@ footer{
 }
 .public-annotation-actions a:first-child{background:#edc486;color:#172130}
 .public-annotation :focus-visible,.public-link:focus-visible{outline:2px solid #ffda90;outline-offset:3px}
-@media(max-width:640px){footer .controls{flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:640px){footer .controls{width:100%;flex-wrap:wrap;gap:6px}}
 </style>
 </head>
 <body>
