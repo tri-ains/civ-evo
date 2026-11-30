@@ -94,9 +94,13 @@ async function transcribe(request, env) {
     'INSERT INTO voice_quota (day, requests) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET requests = requests + 1 WHERE requests < ? RETURNING requests'
   ).bind(day, maxTranscriptionsPerDay).first();
   if (!slot) return reply({error: '今日语音额度已用完，仍可提交文字批注。'}, 429);
-  const result = await env.AI.run('@cf/openai/whisper-large-v3-turbo', {
-    audio: new Uint8Array(audio).toBase64(), task: 'transcribe', language: 'zh', vad_filter: true
+  const response = await env.WHISPER.fetch('https://whisper.internal/', {
+    method: 'POST',
+    headers: {'Content-Type':'audio/wav'},
+    body: audio
   });
+  if (!response.ok) return reply({error: '语音暂时无法转写，仍可提交文字批注。'}, 503);
+  const result = await response.json();
   const text = result.text?.trim();
   if (!text) return reply({error: '没识别到清晰的语音，请重试或输入文字。'}, 422);
   return reply({text});
