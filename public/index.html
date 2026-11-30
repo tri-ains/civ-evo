@@ -945,45 +945,93 @@ footer{
       点击），写进 §D2 的退让顺序里，那里是按"还剩多少空间"判的，不是按机型判的。 */
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 
-.floating-review{
-  position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));
-  z-index:8;min-height:44px;padding:0 .9rem;border:1px solid #ffdda7;border-radius:24px;
-  font:600 .95rem system-ui,sans-serif;color:#162034;background:#edc486;cursor:pointer;
-  box-shadow:0 5px 20px #040813ad
+/* White annotation capsule and version menu adapted from the original AINS widget. */
+.frame{padding-bottom:calc(54px + env(safe-area-inset-bottom,0px))}
+header{margin-top:26px}
+.ains-dock{
+  position:fixed;left:0;right:0;bottom:var(--ains-keyboard-offset,0px);z-index:45;display:flex;justify-content:center;
+  pointer-events:none;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
+  font:16px/1.4 -apple-system,"PingFang SC",system-ui,sans-serif
 }
-.floating-review[aria-pressed="true"]{background:#15223a;color:#ffdda7}
-.floating-review:focus-visible{outline:2px solid #fff;outline-offset:3px}
-#publishedVersionPicker{
-  color:#f2e5cf;background:#152039;border:0;border-radius:3px;font:inherit;margin-inline-start:.35rem
+.ains-bar{
+  pointer-events:auto;display:flex;align-items:stretch;width:min(25rem,100%);min-height:46px;
+  overflow:hidden;background:#fff;color:#111827;border:1px solid #0002;border-radius:14px;
+  box-shadow:0 6px 30px #0006
 }
-.public-link{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+.ains-bar button{color:#4f46e5;cursor:pointer;border:0;background:#fff;font:inherit}
+.ains-bar button:focus-visible,.ains-ver button:focus-visible,.public-annotation button:focus-visible{
+  outline:2px solid #4f46e5;outline-offset:-3px
+}
+.ains-bar .ains-pick{
+  display:flex;gap:5px;align-items:center;justify-content:center;flex:none;min-height:44px;
+  max-width:8rem;padding:0 10px;border-right:1px solid #eef0f4;font-size:13px
+}
+.ains-pick svg{flex:none}
+.ains-pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ains-bar .ains-pick:hover,.ains-bar .ains-mic:hover{background:#eef2ff}
+.ains-bar.picking{width:auto;border-radius:22px}
+.ains-bar.picking .ains-pick{max-width:none;border:0}
+.ains-bar.picking .ains-input,.ains-bar.picking .ains-send{display:none}
+.ains-input{display:flex;align-items:center;flex:1;min-width:0}
+.ains-input textarea{
+  flex:1;min-width:0;min-height:44px;max-height:25vh;resize:none;overflow:auto;
+  border:0;color:#111827;background:transparent;padding:11px 8px;font:inherit
+}
+.ains-input textarea::placeholder{color:#6b7280;opacity:1}
+.ains-input textarea:focus-visible{outline:2px solid #4f46e5;outline-offset:-2px}
+.ains-bar .ains-mic{flex:none;display:grid;place-items:center;width:44px;min-height:44px;color:#6b7280}
+.ains-mic[hidden]{display:none!important}
+.ains-bar .ains-mic[aria-pressed="true"]{background:#dc2626;color:#fff}
+.ains-bar .ains-send{display:grid;place-items:center;flex:none;width:46px;min-height:44px;background:#2563eb;color:#fff}
+.ains-bar .ains-send:hover{background:#1d4ed8}
+.ains-bar .ains-send:focus-visible{outline-color:#fff}
+.ains-bar button:disabled,.public-annotation button:disabled{opacity:.5;cursor:default}
+.ains-ver{
+  position:fixed;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
+  z-index:46;max-width:min(18rem,calc(100vw - 20px));font:14px/1.35 system-ui,sans-serif
+}
+.ains-ver .verbtn{
+  display:flex;gap:8px;align-items:center;max-width:100%;min-height:32px;padding:5px 11px;
+  border:1px solid #0002;border-radius:999px;background:#fff;color:#374151;font:inherit;
+  cursor:pointer;box-shadow:0 2px 10px #0003
+}
+.ains-ver .verbtn.alt{border-color:#c7d2fe;background:#eef2ff;color:#3730a3}
+.ains-ver .vl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ains-ver .vc{color:#6b7280;flex:none}
+.ains-vermenu{
+  width:min(16rem,calc(100vw - 20px));margin-top:6px;padding:6px;border-radius:12px;
+  background:#fff;color:#111827;border:1px solid #0002;box-shadow:0 8px 28px #0004;
+  max-height:45vh;overflow:auto
+}
+.ains-vermenu[hidden]{display:none}
+.ains-vermenu a,.ains-vermenu [aria-current]{
+  display:block;padding:9px 10px;border-radius:8px;color:#111827;text-decoration:none
+}
+.ains-vermenu a:hover,.ains-vermenu a:focus-visible{background:#f3f4f6}
+.ains-vermenu [aria-current]{background:#eef2ff;color:#3730a3;font-weight:600}
+.ains-vermenu p{font-size:13px;color:#4b5563;padding:8px 10px}
 .public-annotation{
-  width:min(32rem,calc(100% - 2rem));max-height:calc(100% - 2rem);margin:auto;overflow:auto;
-  padding:1.5rem;border:1px solid #ad8958;border-radius:12px;color:#f2e5cf;background:#111b2d;
-  box-shadow:0 18px 70px #0009;font:1rem/1.6 system-ui,sans-serif
+  position:fixed;inset:auto 0 calc(var(--ains-bar-height,46px) + 16px + var(--ains-keyboard-offset,0px) + env(safe-area-inset-bottom,0px));margin:0 auto;z-index:47;
+  width:min(25rem,calc(100% - 24px));max-height:max(80px,calc(100dvh - 100px - var(--ains-bar-height,46px) - var(--ains-keyboard-offset,0px)));overflow:auto;padding:14px;
+  border:1px solid #0002;border-radius:12px;color:#111827;background:#fff;
+  box-shadow:0 12px 36px #0005;font:14px/1.5 system-ui,sans-serif
 }
-.public-annotation::backdrop{background:#040912a6}
-.public-annotation h2{font-size:1.25rem;margin:0 2rem 0 0}
-.public-annotation p{margin:.6rem 0}
+.public-annotation h2{font-size:16px;margin:0 2rem 0 0}
+.public-annotation p{margin:.4rem 0;color:#4b5563}
 .public-annotation-close{
-  position:absolute;inset:.6rem .6rem auto auto;width:2.5rem;height:2.5rem;border:0;
-  border-radius:6px;color:inherit;background:transparent;font-size:1.5rem;cursor:pointer
+  position:absolute;inset:5px 5px auto auto;width:36px;height:36px;border:0;
+  border-radius:8px;color:#374151;background:transparent;font-size:22px;cursor:pointer
 }
-.public-annotation-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.public-annotation-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .public-annotation-actions button{
-  padding:.45rem .75rem;border:1px solid #ad8958;border-radius:6px;color:#f7d8a7;
-  font:inherit;background:transparent;cursor:pointer
+  min-height:38px;padding:5px 10px;border:1px solid #d1d5db;border-radius:8px;
+  color:#374151;font:inherit;background:#fff;cursor:pointer
 }
-.public-annotation-actions button:disabled{opacity:.55;cursor:default}
-.public-annotation textarea{display:block;width:100%;margin:.4rem 0 .7rem;padding:.5rem;color:inherit;background:#0b1423;border:1px solid #ad8958;border-radius:6px;font:inherit}
+.public-annotation-actions button:first-child{background:#2563eb;border-color:#2563eb;color:#fff}
+#publicAnnotationChallenge{max-width:100%}
 #publicAnnotationStatus{overflow-wrap:anywhere}
-#publishedVersions[hidden]{display:none}
-.public-annotation-actions button:first-child{background:#edc486;color:#172130}
-.public-annotation :focus-visible,.public-link:focus-visible{outline:2px solid #ffda90;outline-offset:3px}
-@media(max-width:640px){
-  footer .controls{width:100%;flex-wrap:wrap;gap:6px}
-  .floating-review{bottom:calc(104px + env(safe-area-inset-bottom));right:12px}
-}
+@media(max-width:640px){footer .controls{width:100%;flex-wrap:wrap;gap:6px}}
+@media(max-width:360px){.ains-bar .ains-pick{max-width:5.5rem;padding-inline:6px}}
 </style>
 </head>
 <body>
@@ -1128,11 +1176,6 @@ footer{
       <span class="nw"><button class="lnk" id="btnGuideNw" type="button">怎么用</button> · <button class="lnk hidden" id="btnInfraNw" type="button" title="能源 · 材料 · 载体 · 通道 · 信源：这一屏太矮，五格收在这里">基础设施</button>　横轴 经济形态（非时间轴）· 纵轴 机器能力（累积非替代）· 拖动光柱</span>
     </div>
     <div class="controls">
-      <!-- 共创评审入口：开启后点图上任意对象即就地批注。未配置后端时它会自己说明原因 -->
-      <span class="ctl public-link" id="publicVersion" title="发布版本"></span>
-      <label class="ctl public-link" id="publishedVersions">已发布版本
-        <select id="publishedVersionPicker" aria-label="已发布版本"><option value="/">主线 · v4.3</option></select>
-      </label>
       <button class="ctl hidden" id="cpPreset">自动化 × 智力</button>
       <button class="ctl" id="btnCompare" aria-pressed="false">双光柱对比</button>
       <!-- 文字标签随状态在 演示 / 暂停 / 重看 之间切换。孤零零一个 ▶ 三角，
@@ -1187,20 +1230,39 @@ footer{
 </div>
 
 
-<button id="btnReview" class="floating-review" type="button" aria-pressed="false">＋ 写批注</button>
+<div class="ains-ver" id="publishedVersions">
+  <button class="verbtn" id="publishedVersionPicker" type="button" aria-label="切换发布版本" aria-controls="publishedVersionMenu" aria-expanded="false">
+    <span class="vl" id="publicVersion">主线版</span><span class="vc" aria-hidden="true">▾</span>
+  </button>
+  <div id="publishedVersionMenu" class="ains-vermenu" hidden></div>
+</div>
+
+<div class="ains-dock" aria-label="图谱批注">
+  <div class="ains-bar" id="annotationBar">
+    <button id="btnReview" class="ains-pick" type="button" aria-pressed="false" title="选择图上的批注位置">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-5.54 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.2 4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span id="annotationTarget">定位</span>
+    </button>
+    <div class="ains-input">
+      <textarea id="publicAnnotationBody" aria-label="批注内容" placeholder="提个意见…" rows="1" maxlength="3000"></textarea>
+      <button id="publicAnnotationVoice" class="ains-mic" type="button" aria-label="开始录音" title="开始录音" aria-pressed="false" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+      </button>
+    </div>
+    <button id="publicAnnotationReview" class="ains-send" type="button" aria-label="查看并提交批注" title="查看并提交批注" disabled>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
+    </button>
+  </div>
+</div>
+
 <dialog id="ann" class="public-annotation" aria-labelledby="publicAnnotationTitle">
   <form method="dialog"><button type="submit" class="public-annotation-close" aria-label="关闭批注">×</button></form>
   <h2 id="publicAnnotationTitle"></h2>
   <p id="publicAnnotationContext"></p>
-  <p>批注将交给维护者处理。请说明建议改什么，以及你的理由或依据。</p>
   <form id="publicAnnotationForm">
-    <label for="publicAnnotationBody">批注内容</label>
-    <textarea id="publicAnnotationBody" name="body" rows="5" maxlength="3000" required></textarea>
     <div id="publicAnnotationChallenge"></div>
     <div class="public-annotation-actions">
       <button id="publicAnnotationSubmit" type="submit" disabled>提交批注</button>
-      <button id="publicAnnotationPick" type="button">选图上节点</button>
-      <button id="publicAnnotationVoice" type="button" hidden>开始录音</button>
       <button id="publicAnnotationCopy" type="button">复制定位链接</button>
     </div>
     <p id="publicAnnotationStatus" role="status" aria-live="polite"></p>
@@ -7294,8 +7356,10 @@ function bootDemo(){
 
 /* 键盘：探索边界不必依赖鼠标 */
 addEventListener('keydown', e=>{
-  if(annEl.open) return;
   if(e.key==='Escape'){
+    if(annEl.open){ annEl.close(); return; }
+    if(!versionMenu.hidden){ setVersionMenu(false); versionPicker.focus(); return; }
+    if(review.on){ review.on = false; syncReviewBtn(); return; }
     // Esc 逐层退出：先关引导层，再关浮层，再关批注面板，最后收起第四格
     if(guideEl.classList.contains('show')) closeGuide();
     else if(scrimEl.classList.contains('show')) closeModal();
@@ -7377,6 +7441,9 @@ function targetOf(key){
 const annEl = document.getElementById('ann');
 const btnReview = document.getElementById('btnReview');
 const review = { on: false };
+const annotationReview = document.getElementById('publicAnnotationReview');
+const annotationBar = document.getElementById('annotationBar');
+const targetLabel = document.getElementById('annotationTarget');
 const annotationTitle = document.getElementById('publicAnnotationTitle');
 const annotationContext = document.getElementById('publicAnnotationContext');
 const annotationForm = document.getElementById('publicAnnotationForm');
@@ -7392,7 +7459,8 @@ let turnstileReady;
 
 function syncReviewBtn(){
   btnReview.setAttribute('aria-pressed', String(review.on));
-  btnReview.textContent = review.on ? '点图定位 · 取消' : '＋ 写批注';
+  annotationBar.classList.toggle('picking', review.on);
+  targetLabel.textContent = review.on ? '点图定位 · 取消' : (annotation?.target === 'global' ? '定位' : annotation?.label || '定位');
 }
 
 function annotationLink(item){
@@ -7426,7 +7494,7 @@ function clearChallenge(){
   }
 }
 
-function openAnnotate(key){
+function selectAnnotation(key, carryDraft = false){
   const target = targetOf(key);
   const draftKey = [ACTIVE_VERSION, state.domain, key].join('/');
   const item = {
@@ -7434,13 +7502,28 @@ function openAnnotate(key){
     theory: ACTIVE_VERSION, domain: state.domain, target: key, label: target.label,
     t: state.t.toFixed(3), focus: state.focus, draftKey
   };
+  const carry = carryDraft && annotation?.draftKey !== draftKey ? annotationBody.value : '';
+  if(carry && annotation) drafts.delete(annotation.draftKey);
   annotation = item;
   annotationTitle.textContent = target.label;
   annotationContext.textContent = VERSIONS[ACTIVE_VERSION].name + ' · ' + DOMAINS[state.domain].name + ' · ' + MODEL_VERSION;
-  annotationBody.value = drafts.get(draftKey)?.body || '';
+  annotationBody.value = [drafts.get(draftKey)?.body, carry].filter(Boolean).join('\n');
+  saveAnnotationDraft();
+  syncReviewBtn();
+}
+
+function openAnnotate(key){
+  if(annEl.open) annEl.close();
+  selectAnnotation(key, true);
+  annotationBody.focus();
+}
+
+function revealReview(){
+  if(annEl.open) return;
+  const item = annotation;
   annotationStatus.textContent = '';
   clearChallenge();
-  if(!annEl.open) annEl.showModal();
+  annEl.show();
   loadTurnstile().then(()=>{
     if(!annEl.open || annotation !== item) return;
     challengeId = window.turnstile.render('#publicAnnotationChallenge', {
@@ -7456,9 +7539,29 @@ annEl.addEventListener('close', ()=>{
   clearChallenge();
   if(recording) stopRecording(recording, false);
 });
-annotationBody.addEventListener('input', ()=>{
-  drafts.set(annotation.draftKey, {id: annotation.id, body: annotationBody.value});
-});
+function saveAnnotationDraft(){
+  const body = annotationBody.value;
+  if(body) drafts.set(annotation.draftKey, {id: annotation.id, body});
+  else drafts.delete(annotation.draftKey);
+  annotationReview.disabled = !body.trim();
+  annotationBody.style.height = '';
+  if(body) annotationBody.style.height = Math.max(44, annotationBody.scrollHeight) + 'px';
+}
+annotationBody.addEventListener('input', saveAnnotationDraft);
+annotationBody.addEventListener('focus', userTookOver);
+annotationReview.addEventListener('click', revealReview);
+if(window.ResizeObserver) new ResizeObserver(()=>{
+  document.documentElement.style.setProperty('--ains-bar-height', annotationBar.offsetHeight + 'px');
+}).observe(annotationBar);
+if(window.visualViewport){
+  function alignAnnotationDock(){
+    const viewport = window.visualViewport;
+    const offset = viewport.scale === 1 ? Math.max(0, innerHeight - viewport.height - viewport.offsetTop) : 0;
+    document.documentElement.style.setProperty('--ains-keyboard-offset', offset + 'px');
+  }
+  visualViewport.addEventListener('resize', alignAnnotationDock);
+  visualViewport.addEventListener('scroll', alignAnnotationDock);
+}
 document.getElementById('publicAnnotationCopy').addEventListener('click', async ()=>{
   try{
     await navigator.clipboard.writeText(annotationLink(annotation).href);
@@ -7484,6 +7587,7 @@ annotationForm.addEventListener('submit', async event=>{
     if(annotation !== item || !annEl.open) return;
     annotationBody.value = '';
     annotation = {...item, id: crypto.randomUUID()};
+    saveAnnotationDraft();
     annotationStatus.textContent = '已提交，谢谢。';
   }catch(error){
     if(annotation === item && annEl.open){
@@ -7506,7 +7610,10 @@ let transcribing = false;
 
 function updateVoiceControls(){
   voiceButton.disabled = transcribing;
-  voiceButton.textContent = recording ? '结束录音' : '开始录音';
+  const label = recording ? '结束录音' : '开始录音';
+  voiceButton.setAttribute('aria-label', label);
+  voiceButton.title = label;
+  voiceButton.setAttribute('aria-pressed', String(Boolean(recording)));
   annotationSubmit.disabled = !challengeToken || Boolean(recording || transcribing);
 }
 
@@ -7596,8 +7703,9 @@ if(voiceAvailable){
       stopRecording(recording, true);
       return;
     }
+    revealReview();
     if(!challengeToken){
-      annotationStatus.textContent = '请先完成人机验证，再开始录音。';
+      annotationStatus.textContent = '请完成人机验证，再点麦克风开始录音。';
       return;
     }
     const item = annotation;
@@ -7628,36 +7736,51 @@ if(voiceAvailable){
 
 btnReview.addEventListener('click', ()=>{
   userTookOver();
-  if(review.on){
-    review.on = false;
-    syncReviewBtn();
-    return;
-  }
-  openAnnotate('global');
-});
-document.getElementById('publicAnnotationPick').addEventListener('click', ()=>{
-  closeModal();
-  annEl.close();
-  review.on = true;
+  if(annEl.open) annEl.close();
+  review.on = !review.on;
   syncReviewBtn();
 });
 document.getElementById('mAnnotate').addEventListener('click', ()=>{
-  if(modalKey) openAnnotate(modalKey);
+  if(!modalKey) return;
+  closeModal();
+  openAnnotate(modalKey);
 });
-annEl.addEventListener('click', event=>{ if(event.target === annEl) annEl.close(); });
 
-document.getElementById('publicVersion').textContent = MODEL_VERSION;
-fetch('/versions.json').then(response => response.ok ? response.json() : []).then(versions=>{
-  if(!Array.isArray(versions) || !versions.length) return;
-  const picker = document.getElementById('publishedVersionPicker');
-  picker.replaceChildren();
+const versionPicker = document.getElementById('publishedVersionPicker');
+const versionMenu = document.getElementById('publishedVersionMenu');
+const versionLabel = document.getElementById('publicVersion');
+function setVersionMenu(open){
+  versionPicker.setAttribute('aria-expanded', String(open));
+  versionMenu.hidden = !open;
+}
+versionPicker.addEventListener('click', ()=>{ userTookOver(); setVersionMenu(versionMenu.hidden); });
+document.addEventListener('click', event=>{
+  if(!event.target.closest('#publishedVersions')) setVersionMenu(false);
+});
+function renderVersions(versions){
+  const active = versions.find(version=>version.revision === revision);
+  versionLabel.textContent = active?.name || MODEL_VERSION;
+  versionPicker.classList.toggle('alt', Boolean(active && active.path !== '/'));
+  versionMenu.replaceChildren();
   for(const version of versions){
     const url = new URL(version.path, location.origin);
     if(url.origin !== location.origin) continue;
-    const option = new Option(version.name, url.pathname, false, version.revision === revision);
-    picker.add(option);
+    const isActive = version === active;
+    const item = document.createElement(isActive ? 'span' : 'a');
+    item.textContent = version.name;
+    if(isActive) item.setAttribute('aria-current', 'page');
+    else item.href = url.pathname;
+    versionMenu.append(item);
   }
-  picker.addEventListener('change', ()=>location.assign(picker.value));
+  if(versions.length === 1){
+    const note = document.createElement('p');
+    note.textContent = '暂无其他已发布版本。';
+    versionMenu.append(note);
+  }
+}
+renderVersions([{name:'主线版 · ' + MODEL_VERSION, path:'/', revision}]);
+fetch('/versions.json').then(response=>response.ok ? response.json() : []).then(versions=>{
+  if(Array.isArray(versions) && versions.length) renderVersions(versions);
 }).catch(()=>{});
 
 function openAnnotationLink(){
@@ -7681,7 +7804,7 @@ buildNodes();
 recomputeMechTargets();
 renderQLine();
 syncMechUI();
-syncReviewBtn();
+selectAnnotation('global');
 place();
 
 if(window.ResizeObserver) new ResizeObserver(()=>place()).observe(stageEl);
