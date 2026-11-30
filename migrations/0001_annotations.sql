@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS annotations (
+  id TEXT PRIMARY KEY NOT NULL,
+  revision TEXT NOT NULL,
+  theory TEXT NOT NULL,
+  domain TEXT NOT NULL,
+  target TEXT NOT NULL,
+  label TEXT NOT NULL,
+  body TEXT NOT NULL,
+  view TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

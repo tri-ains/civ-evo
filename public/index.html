@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="ains-revision" content="v4.3">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>机器能力与文明进化 · 一个交互式概念模型</title>
 
@@ -958,11 +959,15 @@ footer{
   border-radius:6px;color:inherit;background:transparent;font-size:1.5rem;cursor:pointer
 }
 .public-annotation-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
-.public-annotation-actions a{
+.public-annotation-actions button{
   padding:.45rem .75rem;border:1px solid #ad8958;border-radius:6px;color:#f7d8a7;
-  text-underline-offset:.18em
+  font:inherit;background:transparent;cursor:pointer
 }
-.public-annotation-actions a:first-child{background:#edc486;color:#172130}
+.public-annotation-actions button:disabled{opacity:.55;cursor:default}
+.public-annotation textarea{display:block;width:100%;margin:.4rem 0 .7rem;padding:.5rem;color:inherit;background:#0b1423;border:1px solid #ad8958;border-radius:6px;font:inherit}
+#publicAnnotationStatus{overflow-wrap:anywhere}
+#publishedVersions[hidden]{display:none}
+.public-annotation-actions button:first-child{background:#edc486;color:#172130}
 .public-annotation :focus-visible,.public-link:focus-visible{outline:2px solid #ffda90;outline-offset:3px}
 @media(max-width:640px){footer .controls{width:100%;flex-wrap:wrap;gap:6px}}
 </style>
@@ -1111,9 +1116,10 @@ footer{
     <div class="controls">
       <!-- 共创评审入口：开启后点图上任意对象即就地批注。未配置后端时它会自己说明原因 -->
       <button class="ctl" id="btnReview" type="button" aria-pressed="false" title="开启后，点击图上任意对象即可就地批注">批注</button>
-      <a class="ctl public-link" href="https://github.com/omnieleven/ains-cocreate-public/issues?q=is%3Aissue+in%3Atitle+%22AINS-Annotation%22" target="_blank" rel="noopener">全部批注</a>
-      <a class="ctl public-link" id="publicVersion" href="https://github.com/omnieleven/ains-cocreate-public/releases" target="_blank" rel="noopener" title="发布版本"></a>
-      <a class="ctl public-link" href="https://github.com/omnieleven/ains-cocreate-public#参与共创" target="_blank" rel="noopener">共创</a>
+      <span class="ctl public-link" id="publicVersion" title="发布版本"></span>
+      <label class="ctl public-link" id="publishedVersions" hidden>已发布版本
+        <select id="publishedVersionPicker" aria-label="已发布版本"></select>
+      </label>
       <button class="ctl hidden" id="cpPreset">自动化 × 智力</button>
       <button class="ctl" id="btnCompare" aria-pressed="false">双光柱对比</button>
       <!-- 文字标签随状态在 演示 / 暂停 / 重看 之间切换。孤零零一个 ▶ 三角，
@@ -1172,11 +1178,17 @@ footer{
   <form method="dialog"><button type="submit" class="public-annotation-close" aria-label="关闭批注">×</button></form>
   <h2 id="publicAnnotationTitle"></h2>
   <p id="publicAnnotationContext"></p>
-  <p>批注会公开显示在 GitHub。建议写明要改什么，以及你的理由或依据。</p>
-  <div class="public-annotation-actions">
-    <a id="publicAnnotationIssue" target="_blank" rel="noopener">在 GitHub 写批注</a>
-    <a id="publicAnnotationHistory" target="_blank" rel="noopener">查看此处批注</a>
-  </div>
+  <p>批注将交给维护者处理。请说明建议改什么，以及你的理由或依据。</p>
+  <form id="publicAnnotationForm">
+    <label for="publicAnnotationBody">批注内容</label>
+    <textarea id="publicAnnotationBody" name="body" rows="5" maxlength="3000" required></textarea>
+    <div id="publicAnnotationChallenge"></div>
+    <div class="public-annotation-actions">
+      <button id="publicAnnotationSubmit" type="submit" disabled>提交批注</button>
+      <button id="publicAnnotationCopy" type="button">复制定位链接</button>
+    </div>
+    <p id="publicAnnotationStatus" role="status" aria-live="polite"></p>
+  </form>
 </dialog>
 
 <div class="scrim" id="scrim" role="dialog" aria-modal="true">
@@ -7346,57 +7358,125 @@ function targetOf(key){
   }
 }
 
-const PUBLIC_REPO = 'https://github.com/omnieleven/ains-cocreate-public';
-const PUBLIC_SITE = 'https://omnieleven.github.io/ains-cocreate-public/';
 const annEl = document.getElementById('ann');
 const btnReview = document.getElementById('btnReview');
 const review = { on: false };
 const annotationTitle = document.getElementById('publicAnnotationTitle');
 const annotationContext = document.getElementById('publicAnnotationContext');
-const annotationIssue = document.getElementById('publicAnnotationIssue');
-const annotationHistory = document.getElementById('publicAnnotationHistory');
+const annotationForm = document.getElementById('publicAnnotationForm');
+const annotationBody = document.getElementById('publicAnnotationBody');
+const annotationSubmit = document.getElementById('publicAnnotationSubmit');
+const annotationStatus = document.getElementById('publicAnnotationStatus');
+const revision = document.querySelector('meta[name="ains-revision"]').content;
+const drafts = new Map();
+let annotation;
+let challengeId;
+let challengeToken = '';
+let turnstileReady;
 
 function syncReviewBtn(){
   btnReview.setAttribute('aria-pressed', String(review.on));
   btnReview.textContent = review.on ? '批注中 · 点图定位' : '批注';
 }
 
-function annotationLink(key){
-  const url = new URL(PUBLIC_SITE);
-  if(ACTIVE_VERSION !== 'main') url.searchParams.set('v', ACTIVE_VERSION);
-  url.searchParams.set('d', state.domain);
-  url.searchParams.set('t', state.t.toFixed(3));
-  if(state.focus) url.searchParams.set('f', '1');
-  if(key !== 'global') url.searchParams.set('point', key);
+function annotationLink(item){
+  const url = new URL('/versions/' + encodeURIComponent(item.revision) + '/', location.origin);
+  if(item.theory !== 'main') url.searchParams.set('v', item.theory);
+  url.searchParams.set('d', item.domain);
+  url.searchParams.set('t', item.t);
+  if(item.focus) url.searchParams.set('f', '1');
+  if(item.target !== 'global') url.searchParams.set('point', item.target);
   return url;
+}
+
+function loadTurnstile(){
+  if(turnstileReady) return turnstileReady;
+  turnstileReady = new Promise((resolve, reject)=>{
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.onload = resolve;
+    script.onerror = () => { script.remove(); turnstileReady = null; reject(); };
+    document.head.append(script);
+  });
+  return turnstileReady;
+}
+
+function clearChallenge(){
+  challengeToken = '';
+  annotationSubmit.disabled = true;
+  if(challengeId !== undefined){
+    window.turnstile.remove(challengeId);
+    challengeId = undefined;
+  }
 }
 
 function openAnnotate(key){
   const target = targetOf(key);
-  const scope = [ACTIVE_VERSION, state.domain, key].join('/');
-  const marker = '[AINS-Annotation ' + scope + ']';
-  const body = [
-    '### 建议改成什么', '', '',
-    '### 理由或依据', '', '',
-    '### 图谱上下文', '',
-    '- 对象：' + target.label,
-    '- 定位：`' + scope + '`',
-    '- 发布版本：[' + MODEL_VERSION + '](' + PUBLIC_REPO + '/releases/tag/' + MODEL_VERSION + ')',
-    '- [打开对应视图](' + annotationLink(key) + ')'
-  ].join('\n');
-  const issue = new URL(PUBLIC_REPO + '/issues/new');
-  issue.searchParams.set('title', '批注 ' + marker + ' ' + target.label);
-  issue.searchParams.set('body', body);
-  const history = new URL(PUBLIC_REPO + '/issues');
-  history.searchParams.set('q', 'is:issue in:title "AINS-Annotation ' + scope + '"');
+  const draftKey = [ACTIVE_VERSION, state.domain, key].join('/');
+  const item = {
+    id: drafts.get(draftKey)?.id || crypto.randomUUID(), revision,
+    theory: ACTIVE_VERSION, domain: state.domain, target: key, label: target.label,
+    t: state.t.toFixed(3), focus: state.focus, draftKey
+  };
+  annotation = item;
   annotationTitle.textContent = target.label;
   annotationContext.textContent = VERSIONS[ACTIVE_VERSION].name + ' · ' + DOMAINS[state.domain].name + ' · ' + MODEL_VERSION;
-  annotationIssue.href = issue.href;
-  annotationHistory.href = history.href;
+  annotationBody.value = drafts.get(draftKey)?.body || '';
+  annotationStatus.textContent = '';
+  clearChallenge();
   if(!annEl.open) annEl.showModal();
+  loadTurnstile().then(()=>{
+    if(!annEl.open || annotation !== item) return;
+    challengeId = window.turnstile.render('#publicAnnotationChallenge', {
+      sitekey: '0x4AAAAAAGZYj6DD1bTJKny-', action: 'annotation',
+      callback(token){ challengeToken = token; annotationSubmit.disabled = false; },
+      'expired-callback'(){ challengeToken = ''; annotationSubmit.disabled = true; },
+      'error-callback'(){ annotationStatus.textContent = '人机验证加载失败，请关闭后重开批注。'; }
+    });
+  }).catch(()=>{ if(annotation === item) annotationStatus.textContent = '人机验证加载失败，请关闭后重开批注。'; });
 }
 
-function closeAnnotate(){ annEl.close(); }
+annEl.addEventListener('close', clearChallenge);
+annotationBody.addEventListener('input', ()=>{
+  drafts.set(annotation.draftKey, {id: annotation.id, body: annotationBody.value});
+});
+document.getElementById('publicAnnotationCopy').addEventListener('click', async ()=>{
+  try{
+    await navigator.clipboard.writeText(annotationLink(annotation).href);
+    annotationStatus.textContent = '定位链接已复制。';
+  }catch{ annotationStatus.textContent = annotationLink(annotation).href; }
+});
+annotationForm.addEventListener('submit', async event=>{
+  event.preventDefault();
+  const item = annotation;
+  const body = annotationBody.value.trim();
+  if(!body || !challengeToken) return;
+  annotationSubmit.disabled = true;
+  annotationStatus.textContent = '提交中…';
+  try{
+    const response = await fetch('/api/annotations', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({...item, body, view: annotationLink(item).pathname + annotationLink(item).search, token: challengeToken})
+    });
+    const result = await response.json();
+    if(!response.ok) throw new Error(result.error);
+    drafts.delete(item.draftKey);
+    if(annotation !== item || !annEl.open) return;
+    annotationBody.value = '';
+    annotation = {...item, id: crypto.randomUUID()};
+    annotationStatus.textContent = '已提交，谢谢。';
+  }catch(error){
+    if(annotation === item && annEl.open){
+      annotationStatus.textContent = error.message || '提交失败，请重试。';
+    }
+  }finally{
+    if(annEl.open && annotation?.draftKey === item.draftKey && challengeId !== undefined){
+      challengeToken = '';
+      window.turnstile.reset(challengeId);
+    }
+  }
+});
 
 btnReview.addEventListener('click', ()=>{
   userTookOver();
@@ -7406,12 +7486,21 @@ btnReview.addEventListener('click', ()=>{
 document.getElementById('mAnnotate').addEventListener('click', ()=>{
   if(modalKey) openAnnotate(modalKey);
 });
-annEl.addEventListener('click', event=>{
-  if(event.target === annEl) closeAnnotate();
-});
+annEl.addEventListener('click', event=>{ if(event.target === annEl) annEl.close(); });
 
-const publicVersion = document.getElementById('publicVersion');
-publicVersion.textContent = MODEL_VERSION;
+document.getElementById('publicVersion').textContent = MODEL_VERSION;
+fetch('/versions.json').then(response => response.ok ? response.json() : []).then(versions=>{
+  if(versions.length < 2) return;
+  const picker = document.getElementById('publishedVersionPicker');
+  for(const version of versions){
+    const url = new URL(version.path, location.origin);
+    if(url.origin !== location.origin) continue;
+    const option = new Option(version.name, url.pathname, false, version.revision === revision);
+    picker.add(option);
+  }
+  picker.addEventListener('change', ()=>location.assign(picker.value));
+  document.getElementById('publishedVersions').hidden = false;
+}).catch(()=>{});
 
 function openAnnotationLink(){
   const key = new URLSearchParams(location.search).get('point');

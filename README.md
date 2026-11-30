@@ -1,17 +1,11 @@
 # 机器能力与文明进化
 
-[打开交互图谱](https://omnieleven.github.io/ains-cocreate-public/) · [公开批注](https://github.com/omnieleven/ains-cocreate-public/issues?q=is%3Aissue+in%3Atitle+%22AINS-Annotation%22) · [发布版本](https://github.com/omnieleven/ains-cocreate-public/releases)
+[打开 Cloudflare 图谱](https://tri-ains.shyee.workers.dev/)
 
-图谱的「响应层依据」用来切换理论框架。页脚的版本号对应图谱发布版本。网站由 GitHub Pages 从 `main` 发布。
-
-## 参与共创
-
-- **提意见**：点页脚「批注」，再点图上的对象。也可以在对象说明卡内点「对这一处提建议」。GitHub 会带上对象、理论版本、社会域和视图链接。填完建议和依据后，在 GitHub 提交。所提交的内容会公开。
-- **提出修改**：[创建自己的 fork](https://github.com/omnieleven/ains-cocreate-public/fork)，在 fork 的分支上改 `index.html`。直接用浏览器打开文件，或运行 `python3 -m http.server 8000` 后访问 `http://localhost:8000/`。
-- **提交提案**：把自己的分支向本仓库 `main` 发起 Pull Request。说明改了什么、依据是什么和如何验证，并关联已有批注。维护者评审合并后，网站会自动更新。
+读者在图谱中点「批注」并选择对象，或从说明卡直接打开批注。文字提交后进入 D1 维护者收件箱。维护者可在 Cloudflare 控制台的 D1 数据库 `tri-ains-annotations` 中查看，`view` 字段保存版本和节点定位链接。
 
 ## 发布
 
-更新 `index.html` 中的 `MODEL_VERSION` 后，在 GitHub 为该次发布创建同名标签和 Release，例如 `v4.3`。保留图谱对象已有的定位键。若对象发生拆分或合并，在 PR 和发布说明里写明变化。
-
-仓库起点为当时主线的 `index.html`，保留页面原有的研究内容和理论框架；公开协作在此仓库单独开展。
+- `public/index.html` 是正式主线。`public/versions/` 保存已审核快照，`public/versions.json` 决定版本菜单。主线发布时用新的版本标识，并同时保存对应快照。
+- 只对已审核、可公开的提交运行 `node scripts/add-snapshot.mjs <git-ref> <公开名称>`，检查导出的 HTML 和目录，再随站构建发布。读者打开静态快照，不需要仓库账户。
+- Cloudflare Worker 的入口是 `worker.mjs`，静态资源目录是 `public/`。部署需要 `ASSETS` 静态资源绑定、`ANNOTATIONS` D1 绑定、`PUBLIC_HOST` 变量和 `TURNSTILE_SECRET` 密钥。数据库结构见 `migrations/0001_annotations.sql`。
