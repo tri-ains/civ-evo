@@ -1,0 +1,14 @@
+[
+  {
+    "name": "xuyuanhu",
+    "revision": "xuyuanhu",
+    "commit": "ce57c05ae8a2d9b19037c3702b2511741de2dfcc",
+    "aliases": ["hu-xuan-v1"]
+  },
+  {
+    "name": "weixuanchen",
+    "revision": "weixuanchen",
+    "commit": "bf53d99ee3f6168fba6358db48fdcef0ac6ea3cb",
+    "aliases": ["chen-weixuan-v1"]
+  }
+]

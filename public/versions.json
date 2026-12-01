@@ -3,15 +3,5 @@
     "name": "主线 · v4.3",
     "path": "/",
     "revision": "v4.3"
-  },
-  {
-    "name": "胡璇版",
-    "path": "/versions/hu-xuan-v1/",
-    "revision": "hu-xuan-v1"
-  },
-  {
-    "name": "陈维宣版",
-    "path": "/versions/chen-weixuan-v1/",
-    "revision": "chen-weixuan-v1"
   }
 ]
