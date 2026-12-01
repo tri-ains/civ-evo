@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="ains-revision" content="hu-xuan-v1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机器能力与文明进化 · 互动模型</title>
+<style>
+:root{
+  --bg:#f4f2ee; --card:#ffffff; --line:#ddd9d0; --line2:#ece9e2;
+  --ink:#1f1e1c; --dim:#56544f; --dim2:#949089;
+  --gold:#9f6e14; --gold-bg:#fcf8ee;
+  --blue:#255d94; --blue-bg:#edf3fa;
+  --red:#963e3c; --red-bg:#faeeee;
+  --green:#236847; --green-bg:#edf5f0;
+  --purple:#53419b; --purple-bg:#f1effa;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);padding:20px 26px 34px;line-height:1.55}
+.wrap{max-width:1100px;margin:0 auto}
+
+
+.hd{display:flex;align-items:center;gap:28px;margin-bottom:14px}
+.hd-l{flex:none;border-right:1px solid var(--line);padding-right:28px}
+h1{font-size:22px;font-weight:700;letter-spacing:.01em;white-space:nowrap;line-height:1.2}
+.h1sub{font-size:11px;color:var(--dim2);letter-spacing:.34em;margin-top:2px;font-weight:500}
+.sub{font-size:13.5px;line-height:1.75;color:var(--blue);flex:1}
+.sub b{font-weight:700;color:#1a4572}
+
+
+.steps{display:flex;gap:3px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.steps button{font-family:inherit;font-size:12px;padding:6px 14px 6px 9px;border-radius:6px;cursor:pointer;
+  border:1.5px solid var(--line);background:var(--card);color:var(--dim);transition:all .22s;
+  white-space:nowrap;position:relative;display:flex;align-items:center;gap:5px}
+.steps button span{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;
+  border-radius:50%;font-size:10px;font-weight:600;flex:none;
+  background:#eeebe4;color:var(--dim2);transition:all .22s}
+.steps button::after{content:'';display:inline-block;width:5px;height:5px;border-right:1.5px solid var(--dim2);
+  border-top:1.5px solid var(--dim2);transform:rotate(45deg);flex:none;transition:border-color .22s;margin-left:2px}
+.steps button:hover{border-color:#c4bfb4;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.steps button:hover span{background:#ddd8cd;color:var(--ink)}
+.steps button:hover::after{border-color:var(--ink)}
+.steps button.on{border-color:var(--gold);background:var(--gold-bg);color:var(--gold);font-weight:600;
+  box-shadow:0 1px 4px rgba(160,110,20,.1)}
+.steps button.on span{background:var(--gold);color:#fff}
+.steps button.on::after{border-color:var(--gold)}
+.steps .hint{font-size:10.5px;color:var(--dim2);margin-left:8px}
+
+
+.ctrl{position:relative;margin-bottom:20px;padding:15px 18px 10px;border-radius:10px;
+  background:linear-gradient(#3c3f47,#212328 44%,#191b20);
+  border:1px solid #111318;
+  box-shadow:0 4px 16px rgba(28,30,36,.4),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -2px 5px rgba(0,0,0,.55)}
+.ctrl-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:9px;flex-wrap:wrap;
+  padding:0 86px 0 106px}
+.ctrl-label{font-size:12px;color:#cfccc2;letter-spacing:.03em;display:flex;align-items:center;gap:8px;font-weight:500}
+.ctrl-label i{width:6px;height:6px;border-radius:50%;background:#e0b64f;flex:none;
+  box-shadow:0 0 5px 1px rgba(224,182,79,.7);animation:blink 2.6s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.28}}
+.era{font-size:13px;font-weight:600;color:#edbe50;padding:3px 10px;border-radius:5px;
+  background:rgba(0,0,0,.45);border:1px solid #42454c;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);
+  text-shadow:0 0 8px rgba(240,196,99,.4)}
+.era small{font-size:10.5px;color:#8c929e;font-weight:400;margin-left:8px;
+  font-variant-numeric:tabular-nums;text-shadow:none}
+
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;
+  background:transparent;outline:none;cursor:pointer;padding:0 86px 0 106px;box-sizing:border-box}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;
+  background:linear-gradient(90deg,#c9962f 0 var(--p,34%),#15171b var(--p,34%) 100%);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.85),inset 0 -1px 0 rgba(255,255,255,.06)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;
+  margin-top:-8px;background:radial-gradient(circle at 34% 27%,#fdeec2,#e6bd57 44%,#a3781d);
+  border:1px solid #5a4010;
+  box-shadow:0 2px 6px rgba(0,0,0,.55),0 0 0 5px rgba(224,182,79,.1),inset 0 1px 2px rgba(255,255,255,.7);
+  cursor:grab;transition:box-shadow .15s}
+input[type=range]:active::-webkit-slider-thumb{cursor:grabbing;
+  box-shadow:0 1px 3px rgba(0,0,0,.55),0 0 0 9px rgba(224,182,79,.18),inset 0 1px 2px rgba(255,255,255,.7)}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:#15171b;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.85)}
+input[type=range]::-moz-range-progress{height:10px;border-radius:5px;background:#c9962f}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;
+  background:radial-gradient(circle at 34% 27%,#fdeec2,#e6bd57 44%,#a3781d);border:1px solid #5a4010;
+  box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 1px 2px rgba(255,255,255,.7);cursor:grab}
+
+
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;
+  box-shadow:0 1px 4px rgba(0,0,0,.05),0 0 0 1px rgba(0,0,0,.02)}
+.card-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:8px 16px;border-bottom:1px solid var(--line2);font-weight:600}
+.card-hd b{font-size:12px;font-weight:600;flex:none;color:var(--ink)}
+.blk{transition:opacity .5s,transform .5s}
+.blk.hide{opacity:0;transform:translateY(-6px);pointer-events:none;height:0;overflow:hidden;margin:0}
+
+
+.tree{padding:12px 16px;overflow-x:auto}
+.tree-inner{position:relative;min-width:1040px;height:184px}
+.node{position:absolute;width:172px;border:1.5px solid var(--line);border-radius:6px;padding:6px 10px 7px;
+  background:#f8f7f4;transition:all .3s cubic-bezier(.22,.61,.36,1)}
+.node .hd{display:flex;align-items:baseline;gap:6px}
+.node .nm{font-size:12.5px;font-weight:600;color:var(--dim);transition:color .3s;flex:none}
+.node .sb{font-size:9.5px;color:var(--dim2);line-height:1.3}
+.node .st{font-size:9.5px;margin-top:3px;color:var(--dim2);letter-spacing:.01em}
+.node .gate{display:flex;gap:3px;margin-top:4px}
+.node .gate span{flex:1;height:3px;border-radius:1.5px;background:#e3e0d9;transition:background .3s}
+.node:hover{box-shadow:0 2px 8px rgba(0,0,0,.08);border-color:#c4bfb4}
+.node.s1{border-color:#c4d2e7;background:var(--blue-bg);box-shadow:0 1px 3px rgba(37,93,148,.06)}
+.node.s1 .nm,.node.s1 .st{color:var(--blue)}
+.node.s2{border-color:#dfc482;background:var(--gold-bg);box-shadow:0 1px 3px rgba(160,110,20,.08)}
+.node.s2 .nm,.node.s2 .st{color:var(--gold)}
+.node.s3{border-color:#d3aeac;background:var(--red-bg);box-shadow:0 1px 3px rgba(150,62,60,.06)}
+.node.s3 .nm,.node.s3 .st{color:var(--red)}
+.node.s4{border-color:#9cc4af;background:var(--green-bg);box-shadow:0 1px 6px rgba(35,104,71,.1)}
+.node.s4 .nm,.node.s4 .st{color:var(--green)}
+svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--dim);margin-left:auto}
+.legend i{font-style:normal;display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+
+
+.bridge{display:flex;align-items:center;gap:14px;margin:15px 0 13px}
+.bridge .ln{flex:1;height:.5px;background:var(--line)}
+.bridge .tx{font-size:10.5px;color:var(--dim2);white-space:nowrap;font-weight:500}
+
+
+.nav{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 16px;margin-bottom:12px;
+  box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.navrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.nav-hd{font-size:10.5px;color:var(--dim2);letter-spacing:.06em;flex:none;width:84px;line-height:1.35;font-weight:500}
+.doms{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.doms button{font-family:inherit;font-size:11.5px;padding:5px 11px;border-radius:5px;cursor:pointer;
+  border:1.5px solid var(--line);background:#f8f7f4;color:var(--dim);transition:all .22s;font-weight:500}
+.doms button:hover{border-color:#c4bfb4;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.doms button.on{border-color:var(--blue);background:var(--blue);color:#fff;font-weight:600}
+.mechs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.mechs button{font-family:inherit;font-size:11px;padding:4px 11px;border-radius:12px;cursor:pointer;
+  border:1.5px solid var(--line);background:transparent;color:var(--dim);transition:all .22s}
+.mechs button:hover{border-color:#d8c088;color:var(--ink)}
+.mechs button.on{border-color:var(--gold);background:var(--gold-bg);color:var(--gold);font-weight:600}
+.mechs button.full{border-style:dashed;opacity:.45}
+.qline{font-size:11px;color:var(--dim);margin-top:9px;padding-top:8px;border-top:1px solid var(--line2)}
+.qline em{font-style:normal;color:var(--blue);font-weight:600}
+.qline b{font-weight:600;color:var(--gold)}
+.crossnote{font-size:10.5px;color:var(--gold);margin-top:5px;line-height:1.5}
+
+
+.resp{padding:12px 16px 13px}
+.axis{display:flex;position:relative;height:15px;margin-left:106px;margin-right:86px;
+  font-size:10px;color:var(--dim2);font-weight:500}
+.axis span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.axis u{position:absolute;left:-106px;width:100px;text-align:right;text-decoration:none;
+  font-size:10px;color:var(--dim2);font-weight:500}
+.axisline{margin-left:106px;margin-right:86px;height:.5px;background:var(--line);position:relative;margin-bottom:17px}
+.axisline i{position:absolute;top:-3px;width:1px;height:6px;background:#d0ccc3}
+.rowsbox{position:relative}
+.frontline{position:absolute;left:106px;right:86px;top:-15px;bottom:-2px;pointer-events:none;z-index:4}
+.frontline b{position:absolute;top:13px;bottom:0;width:1.5px;margin-left:-.75px;background:var(--gold);opacity:.85}
+.frontline em{position:absolute;top:-15px;left:0;transform:translateX(-50%);font-style:normal;font-size:9.5px;
+  color:var(--gold);white-space:nowrap;background:var(--card);padding:0 4px;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.row .lb{width:96px;flex:none;font-size:11.5px;line-height:1.3;font-weight:600}
+.row .lb em{font-style:normal;display:block;font-size:9.5px;color:var(--dim2);font-weight:400}
+.track{flex:1;height:24px;position:relative;background:#f3f1ed;border-radius:3px;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+.bar{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.dot{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);
+  border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);z-index:3}
+.stg{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:9px;color:var(--dim2);
+  white-space:nowrap;z-index:1;font-weight:500}
+.stg.lit{color:var(--gold);font-weight:600}
+.row .rd{width:70px;flex:none;font-size:10px;color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:10.5px;color:var(--dim);margin-top:8px;padding-top:8px;border-top:1px solid var(--line2);line-height:1.55}
+.note b{font-weight:600;color:var(--ink)}
+
+
+.vbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;
+  background:var(--purple-bg);border:1px solid #d5ceee;border-radius:8px;padding:8px 14px}
+.vbar .vl{font-size:10.5px;color:var(--purple);letter-spacing:.06em;font-weight:600}
+.vbar button{font-family:inherit;font-size:11.5px;padding:4px 12px;border-radius:5px;cursor:pointer;
+  border:1.5px solid #c9c3e6;background:#fff;color:var(--purple);transition:all .22s;font-weight:500}
+.vbar button.on{background:var(--purple);color:#fff;border-color:var(--purple);font-weight:600}
+.vbar .vn{font-size:10.5px;color:var(--dim);margin-left:4px}
+
+.frame{padding-bottom:calc(54px + env(safe-area-inset-bottom,0px))}
+header{margin-top:26px}
+.ains-dock{
+  position:fixed;left:0;right:0;bottom:var(--ains-keyboard-offset,0px);z-index:45;display:flex;justify-content:center;
+  pointer-events:none;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));
+  font:16px/1.4 -apple-system,"PingFang SC",system-ui,sans-serif
+}
+.ains-bar{
+  pointer-events:auto;display:flex;align-items:stretch;width:min(25rem,100%);min-height:46px;
+  overflow:hidden;background:#fff;color:#111827;border:1px solid #0002;border-radius:14px;
+  box-shadow:0 6px 30px #0006
+}
+.ains-bar button{color:#4f46e5;cursor:pointer;border:0;background:#fff;font:inherit}
+.ains-bar button:focus-visible,.ains-ver button:focus-visible,.public-annotation button:focus-visible{
+  outline:2px solid #4f46e5;outline-offset:-3px
+}
+.ains-bar .ains-pick{
+  display:flex;gap:5px;align-items:center;justify-content:center;flex:none;min-height:44px;
+  max-width:8rem;padding:0 10px;border-right:1px solid #eef0f4;font-size:13px
+}
+.ains-pick svg{flex:none}
+.ains-pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ains-bar .ains-pick:hover,.ains-bar .ains-mic:hover{background:#eef2ff}
+.ains-bar.picking{width:auto;border-radius:22px}
+.ains-bar.picking .ains-pick{max-width:none;border:0}
+.ains-bar.picking .ains-input,.ains-bar.picking .ains-send{display:none}
+.ains-input{display:flex;align-items:center;flex:1;min-width:0}
+.ains-input textarea{
+  flex:1;min-width:0;min-height:44px;max-height:25vh;resize:none;overflow:auto;
+  border:0;color:#111827;background:transparent;padding:11px 8px;font:inherit
+}
+.ains-input textarea::placeholder{color:#6b7280;opacity:1}
+.ains-input textarea:focus-visible{outline:2px solid #4f46e5;outline-offset:-2px}
+.ains-bar .ains-mic{flex:none;display:grid;place-items:center;width:44px;min-height:44px;color:#6b7280}
+.ains-mic[hidden]{display:none!important}
+.ains-bar .ains-mic[aria-pressed="true"]{background:#dc2626;color:#fff}
+.ains-bar .ains-send{display:grid;place-items:center;flex:none;width:46px;min-height:44px;background:#2563eb;color:#fff}
+.ains-bar .ains-send:hover{background:#1d4ed8}
+.ains-bar .ains-send:focus-visible{outline-color:#fff}
+.ains-bar button:disabled,.public-annotation button:disabled{opacity:.5;cursor:default}
+.ains-ver{
+  position:fixed;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
+  z-index:46;max-width:min(18rem,calc(100vw - 20px));font:14px/1.35 system-ui,sans-serif
+}
+.ains-ver .verbtn{
+  display:flex;gap:8px;align-items:center;max-width:100%;min-height:32px;padding:5px 11px;
+  border:1px solid #0002;border-radius:999px;background:#fff;color:#374151;font:inherit;
+  cursor:pointer;box-shadow:0 2px 10px #0003
+}
+.ains-ver .verbtn.alt{border-color:#c7d2fe;background:#eef2ff;color:#3730a3}
+.ains-ver .vl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ains-ver .vc{color:#6b7280;flex:none}
+.ains-vermenu{
+  width:min(16rem,calc(100vw - 20px));margin-top:6px;padding:6px;border-radius:12px;
+  background:#fff;color:#111827;border:1px solid #0002;box-shadow:0 8px 28px #0004;
+  max-height:45vh;overflow:auto
+}
+.ains-vermenu[hidden]{display:none}
+.ains-vermenu a,.ains-vermenu [aria-current]{
+  display:block;padding:9px 10px;border-radius:8px;color:#111827;text-decoration:none
+}
+.ains-vermenu a:hover,.ains-vermenu a:focus-visible{background:#f3f4f6}
+.ains-vermenu [aria-current]{background:#eef2ff;color:#3730a3;font-weight:600}
+.ains-vermenu p{font-size:13px;color:#4b5563;padding:8px 10px}
+.ains-vermenu .vguide{
+  margin-top:4px;border-top:1px solid #eef0f4;border-radius:0;color:#2563eb;font-size:14px
+}
+.public-annotation{
+  position:fixed;inset:auto 0 calc(var(--ains-bar-height,46px) + 16px + var(--ains-keyboard-offset,0px) + env(safe-area-inset-bottom,0px));margin:0 auto;z-index:47;
+  width:min(25rem,calc(100% - 24px));max-height:max(80px,calc(100dvh - 100px - var(--ains-bar-height,46px) - var(--ains-keyboard-offset,0px)));overflow:auto;padding:14px;
+  border:1px solid #0002;border-radius:12px;color:#111827;background:#fff;
+  box-shadow:0 12px 36px #0005;font:14px/1.5 system-ui,sans-serif
+}
+.public-annotation h2{font-size:16px;margin:0 2rem 0 0}
+.public-annotation p{margin:.4rem 0;color:#4b5563}
+.public-annotation-close{
+  position:absolute;inset:5px 5px auto auto;width:36px;height:36px;border:0;
+  border-radius:8px;color:#374151;background:transparent;font-size:22px;cursor:pointer
+}
+.public-annotation-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.public-annotation-actions button{
+  min-height:38px;padding:5px 10px;border:1px solid #d1d5db;border-radius:8px;
+  color:#374151;font:inherit;background:#fff;cursor:pointer
+}
+.public-annotation-actions button:first-child{background:#2563eb;border-color:#2563eb;color:#fff}
+#publicAnnotationChallenge{max-width:100%}
+#publicAnnotationStatus{overflow-wrap:anywhere}
+@media(max-width:640px){footer .controls{width:100%;flex-wrap:wrap;gap:6px}}
+@media(max-width:360px){.ains-bar .ains-pick{max-width:5.5rem;padding-inline:6px}}
+
+body{padding-top:54px;padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+[data-ains-active]{outline:2px solid #4f46e5;outline-offset:2px}
+.ains-bar.picking ~ *{cursor:default}
+@media(max-width:640px){
+  body{padding-inline:12px}
+  .wrap > .hd{flex-wrap:wrap;gap:8px}
+  .wrap > .hd .hd-l{border:0;padding-right:0}
+  .wrap > .hd .sub{flex-basis:100%}
+  .card{min-width:0}
+  .resp,.tree{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hd">
+  <div class="hd-l">
+    <h1>机器能力与文明进化</h1>
+    <div class="h1sub">互动模型</div>
+  </div>
+  <div class="sub">机器能力提升之后，生产、生活、组织、制度、文化这五个响应层<b>各按自己的速度发展</b>。<br><b>生产先行，观念最后。</b>以七大领域为例，透视这一变化。</div>
+</div>
+
+<div class="steps" id="steps">
+    <button data-s="1" class="on"><span>1</span> 查看社会响应的滞后性</button>
+    <button data-s="2"><span>2</span> 选一个领域</button>
+    <button data-s="3"><span>3</span> 加追问维度</button>
+    <button data-s="4"><span>4</span> 切换理论模型</button>
+  <span class="hint">逐步打开</span>
+</div>
+
+<div class="blk" id="blkVer" style="display:none">
+  <div class="vbar">
+    <span class="vl">理论模型</span>
+    <button data-v="main" class="on">主版· 作者自拟</button>
+    <button data-v="williamson">威廉姆森版</button>
+    <span class="vn" id="vnote">滞后量为作者手调，反映结构性滞后的相对次序</span>
+  </div>
+</div>
+
+<div class="blk hide" id="blkNav">
+  <div class="nav">
+    <div class="navrow">
+      <div class="nav-hd">社会域<br>单选</div>
+      <div class="doms" id="doms"></div>
+    </div>
+    <div class="blk hide" id="blkMech" style="margin-top:9px">
+      <div class="navrow">
+        <div class="nav-hd">追问维度<br>可叠两个</div>
+        <div class="mechs" id="mechs"></div>
+      </div>
+    </div>
+    <div class="qline" id="qline"></div>
+    <div class="crossnote" id="crossnote"></div>
+  </div>
+</div>
+
+<div class="ctrl">
+  <div class="ctrl-top">
+    <span class="ctrl-label"><i></i>拖动滑块，模拟机器能力演化</span>
+    <span class="era" id="era"></span>
+  </div>
+  <input type="range" id="slider" min="0" max="1000" value="340">
+</div>
+
+<div class="card">
+  <div class="card-hd"><b>社会响应 · 追赶进度</b></div>
+  <div class="resp" id="resp">
+    <div class="axis" id="axis"></div>
+    <div class="axisline" id="axisline"></div>
+    <div class="rowsbox" id="rowsbox">
+      <div class="frontline" id="frontline"><b id="fbar"><em>当前能力</em></b></div>
+      <div id="rows"></div>
+    </div>
+    <div class="note" id="summary"></div>
+  </div>
+</div>
+
+<div class="bridge">
+  <div class="ln"></div>
+  <div class="tx">这场追赶的起点在下面：机器能力被逐个解锁</div>
+  <div class="ln"></div>
+</div>
+
+<div class="card">
+  <div class="card-hd">
+    <b>机器能力 · 解锁表</b>
+    <div class="legend">
+      <span><i style="background:#e3e0d9"></i>尚未技术可行</span>
+      <span><i style="background:#85a8cf"></i>做得到，不值得用</span>
+      <span><i style="background:#d8ab4a"></i>值得用，已越过</span>
+      <span><i style="background:#c98684"></i>算得过账，等授权</span>
+      <span><i style="background:#5c9c7c"></i>已放行</span>
+    </div>
+  </div>
+  <div class="tree">
+    <div class="tree-inner" id="tree"><svg class="wires" id="wires"></svg></div>
+  </div>
+</div>
+
+</div>
+
+<div class="ains-ver" id="publishedVersions">
+  <button class="verbtn" id="publishedVersionPicker" type="button" aria-label="切换发布版本" aria-controls="publishedVersionMenu" aria-expanded="false">
+    <span class="vl" id="publicVersion">主线版</span><span class="vc" aria-hidden="true">▾</span>
+  </button>
+  <div id="publishedVersionMenu" class="ains-vermenu" hidden></div>
+</div>
+
+<div class="ains-dock" aria-label="图谱批注">
+  <div class="ains-bar" id="annotationBar">
+    <button id="btnReview" class="ains-pick" type="button" aria-pressed="false" title="选择图上的批注位置">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 5-5.54 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.2 4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span id="annotationTarget">定位</span>
+    </button>
+    <div class="ains-input">
+      <textarea id="publicAnnotationBody" aria-label="批注内容" placeholder="提个意见…" rows="1" maxlength="3000"></textarea>
+      <button id="publicAnnotationVoice" class="ains-mic" type="button" aria-label="开始录音" title="开始录音" aria-pressed="false" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+      </button>
+    </div>
+    <button id="publicAnnotationReview" class="ains-send" type="button" aria-label="查看并提交批注" title="查看并提交批注" disabled>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
+    </button>
+  </div>
+</div>
+
+<dialog id="ann" class="public-annotation" aria-labelledby="publicAnnotationTitle">
+  <form method="dialog"><button type="submit" class="public-annotation-close" aria-label="关闭批注">×</button></form>
+  <h2 id="publicAnnotationTitle"></h2>
+  <p id="publicAnnotationContext"></p>
+  <form id="publicAnnotationForm">
+    <div id="publicAnnotationChallenge"></div>
+    <div class="public-annotation-actions">
+      <button id="publicAnnotationSubmit" type="submit" disabled>提交批注</button>
+      <button id="publicAnnotationCopy" type="button">复制定位链接</button>
+    </div>
+    <p id="publicAnnotationStatus" role="status" aria-live="polite"></p>
+  </form>
+</dialog>
+
+<script>
+const smooth=(a,b,t)=>{if(b<=a)return t>=b?1:0;const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x);};
+
+const CAPS=[
+ {id:'muscle',nm:'体力',sb:'机械动力',feas:.02,econ:.05,x:0,y:0},
+ {id:'auto',nm:'自动化',sb:'流程与控制',feas:.24,econ:.30,x:1,y:0},
+ {id:'compute',nm:'计算',sb:'信息处理与传输',feas:.46,econ:.54,x:1,y:2},
+ {id:'cognition',nm:'智力',sb:'可计量的智力供给',feas:.70,econ:.78,x:2,y:2},
+ {id:'agent',nm:'虚拟执行体',sb:'在信息世界动手',feas:.80,econ:.87,auth:.96,x:3,y:1},
+ {id:'robot',nm:'物理执行体',sb:'在物质世界动手',feas:.90,econ:.99,auth:1.22,x:4,y:1}
+];
+const WIRES=[['muscle','auto'],['auto','agent'],['compute','cognition'],['cognition','agent'],['agent','robot']];
+const ERAS=[{a:0,b:.22,nm:'农业经济'},{a:.22,b:.55,nm:'工业经济'},{a:.55,b:.82,nm:'数字经济'},{a:.82,b:1.01,nm:'人工智能经济'}];
+
+const MAIN=[
+ {id:'prod',nm:'生产',sb:'怎么被做出来',rate:()=>6.0,lag:()=>.012,c:'#2f7d5d'},
+ {id:'life',nm:'生活',sb:'人怎么过日子',rate:t=>2.2+6.4*smooth(.34,.80,t),lag:t=>.058-.055*smooth(.34,.80,t),c:'#3f8f6e'},
+ {id:'econ',nm:'组织',sb:'人与资源怎么组织',rate:()=>2.6,lag:()=>.035,c:'#63831f'},
+ {id:'inst',nm:'制度',sb:'允许谁做、谁负责',rate:()=>1.1,lag:()=>.075,c:'#b07d1a'},
+ {id:'cult',nm:'文化',sb:'什么算好、什么算真',rate:t=>.38+1.12*smooth(.48,.84,t),lag:t=>.155-.105*smooth(.48,.84,t),c:'#a4506e'}
+];
+const WILL=[
+ {id:'w4',nm:'资源配置',sb:'价格与激励相容',rate:()=>6.0,lag:()=>.012,c:'#2f7d5d'},
+ {id:'w3',nm:'治理',sb:'交易放进哪种结构',rate:()=>2.6,lag:()=>.035,c:'#63831f'},
+ {id:'w2',nm:'制度环境',sb:'产权与法律规则',rate:()=>1.1,lag:()=>.075,c:'#b07d1a'},
+ {id:'w1',nm:'嵌入性',sb:'习俗、传统与规范',rate:()=>.38,lag:()=>.155,c:'#a4506e'}
+];
+const VERSIONS={main:{ly:MAIN,note:'滞后量为作者手调，反映结构性滞后的相对次序'},
+  williamson:{ly:WILL,note:'Williamson (2000) JEL 38(3) Figure 1，滞后量由特征时间尺度换算，可复核。这一套没有「生活」层'}};
+
+const DOMAINS={
+ health:{nm:'健康与医疗',nodes:{prod:[[.08,'经验与草药'],[.32,'医院与分科'],[.52,'检验与影像'],[.70,'电子病历'],[.88,'机器辅助诊断']],
+   life:[[.10,'生死由天'],[.34,'去医院看病'],[.58,'体检与保健'],[.76,'手环与自测'],[.90,'随时问诊']],
+   econ:[[.14,'郎中与药铺'],[.38,'公立医院体系'],[.60,'医保与支付方'],[.80,'互联网医疗平台'],[.92,'按疗效付费']],
+   inst:[[.22,'行医资格'],[.46,'药品审批'],[.68,'医保目录'],[.86,'数据与隐私'],[.96,'算法诊断的责任']],
+   cult:[[.26,'病是命定'],[.52,'相信医学'],[.78,'健康自己负责'],[.92,'什么算治好了']]}},
+ family:{nm:'家庭与关系',nodes:{prod:[[.08,'家户自给'],[.30,'工厂与家分离'],[.54,'家电与外食'],[.74,'外卖与家政平台'],[.89,'家务交给机器']],
+   life:[[.10,'多代同住'],[.32,'核心家庭'],[.56,'双职工与托育'],[.76,'远程照护'],[.90,'机器陪伴']],
+   econ:[[.14,'宗族互助'],[.36,'家庭工资制'],[.58,'保姆与月嫂市场'],[.78,'照护服务平台'],[.90,'按小时买照护']],
+   inst:[[.24,'族规与孝道'],[.46,'婚姻法与继承'],[.70,'生育与育儿假'],[.86,'代孕与基因编辑'],[.96,'谁算家庭成员']],
+   cult:[[.28,'传宗接代'],[.54,'恋爱自主'],[.78,'亲密可以选择'],[.92,'什么算一个家']]}},
+ edu:{nm:'教育与知识',nodes:{prod:[[.08,'师徒相授'],[.30,'班级授课'],[.50,'教材与考试'],[.72,'在线课程'],[.89,'一对一机器辅导']],
+   life:[[.10,'家学与学徒'],[.32,'上学与放学'],[.56,'升学竞争'],[.74,'终身学习'],[.88,'随问随答']],
+   econ:[[.14,'私塾'],[.36,'学校体系'],[.58,'培训机构'],[.78,'知识付费平台'],[.90,'能力按次采购']],
+   inst:[[.24,'科举与功名'],[.44,'学历与学位'],[.70,'考试规范'],[.86,'AI 作业的边界'],[.96,'谁认定掌握']],
+   cult:[[.28,'读书改变命运'],[.54,'文凭是能力'],[.76,'过程比结果重要'],[.90,'什么算学会了']]}},
+ labor:{nm:'劳动与就业',nodes:{prod:[[.06,'手工与畜力'],[.28,'机械化工厂'],[.46,'工序拆分与标准化'],[.62,'信息化协同'],[.80,'数字化与平台化'],[.91,'认知外包']],
+   life:[[.08,'出工与农闲'],[.30,'上班与下班'],[.54,'通勤与写字楼'],[.70,'远程与随时在线'],[.86,'一人多身份']],
+   econ:[[.12,'家庭与作坊'],[.34,'公司与雇佣关系'],[.56,'大型科层企业'],[.72,'外包派遣与平台用工'],[.88,'小团队 × 大能力']],
+   inst:[[.20,'行会与身份'],[.42,'劳动法与工时'],[.66,'社保与劳动合同'],[.84,'平台用工认定'],[.95,'机器产出的责任归属']],
+   cult:[[.24,'劳动是天命'],[.50,'职业是身份'],[.74,'工作要有意义'],[.90,'什么算体面的工作']]}},
+ city:{nm:'城市与消费',nodes:{prod:[[.10,'集市'],[.34,'商店与批发'],[.54,'连锁与物流'],[.74,'电商与仓配'],[.90,'需求直连供给']],
+   life:[[.12,'赶集'],[.36,'逛街'],[.60,'网购'],[.78,'即时零售'],[.90,'不用出门']],
+   econ:[[.16,'行商坐贾'],[.40,'零售企业'],[.62,'平台与撮合'],[.80,'算法调度'],[.92,'实时定价']],
+   inst:[[.26,'市籍与关税'],[.48,'消费者权益'],[.72,'平台责任'],[.88,'算法定价规制'],[.96,'谁为推荐负责']],
+   cult:[[.30,'节俭为德'],[.56,'消费是自由'],[.78,'体验大于占有'],[.90,'什么算过得好']]}},
+ law:{nm:'法律与治理',nodes:{prod:[[.12,'口头裁断'],[.36,'成文法与法庭'],[.56,'案例检索'],[.76,'电子诉讼'],[.90,'机器起草文书']],
+   life:[[.14,'找乡绅调解'],[.38,'请律师'],[.62,'在线咨询'],[.80,'自助法律工具'],[.90,'随时问法']],
+   econ:[[.18,'讼师'],[.42,'律所与工时计费'],[.64,'法务外包'],[.82,'法律科技公司'],[.92,'按结果计费']],
+   inst:[[.28,'习惯法'],[.50,'成文法典'],[.74,'程序正义'],[.88,'算法可解释'],[.96,'机器建议的效力']],
+   cult:[[.32,'官断即公道'],[.58,'法律面前平等'],[.80,'程序也是正义'],[.92,'什么算公正']]}},
+ safety:{nm:'安全与风险',nodes:{prod:[[.10,'城墙与更夫'],[.34,'警察与消防'],[.56,'监控与报警'],[.76,'风控模型'],[.90,'自动识别与拦截']],
+   life:[[.12,'邻里守望'],[.36,'锁门与保险'],[.60,'摄像头进小区'],[.78,'手机验证码'],[.90,'脸就是钥匙']],
+   econ:[[.16,'镖局与保甲'],[.40,'保险公司'],[.62,'安保外包'],[.80,'风控服务商'],[.92,'按风险定价']],
+   inst:[[.26,'连坐与保甲'],[.48,'刑法与治安管理'],[.72,'个人信息保护'],[.88,'人脸识别限制'],[.96,'预测性执法的边界']],
+   cult:[[.30,'各安其位'],[.56,'安全靠国家'],[.80,'隐私值得守'],[.92,'什么算被保护']]}}
+};
+const DOM_ORDER=['health','family','edu','labor','city','law','safety'];
+
+const MECHS=[
+ {id:'pricing',nm:'计价与分配',note:'智力按调用被计量与定价之后，工时不再等于产出，按人头计价的组织形态随之松动。',
+   hits:{labor:['prod:5','econ:4','inst:4'],health:['econ:2','econ:4','prod:4'],edu:['prod:4','econ:3','econ:4'],city:['econ:3','econ:4','life:4'],law:['econ:3','econ:4','prod:4'],family:['econ:3','econ:4','prod:4'],safety:['econ:3','econ:4','prod:3']}},
+ {id:'power',nm:'权力与集中度',note:'能力可以外购之后，议价权从掌握技能的人转向掌握能力接口的一方。',
+   hits:{labor:['econ:3','econ:4','inst:3'],health:['econ:2','econ:3','prod:3'],edu:['econ:3','inst:2','inst:4'],city:['econ:3','life:3','inst:3'],law:['econ:3','inst:3','inst:4'],family:['econ:3','econ:4','inst:3'],safety:['prod:3','prod:4','inst:3']}},
+ {id:'account',nm:'责任与问责',note:'出了事谁负责。这一维度指向的都是制度层最晚的那几个节点。',
+   hits:{labor:['inst:3','inst:4','cult:3'],health:['inst:3','inst:4','prod:4'],edu:['inst:3','inst:4'],city:['inst:3','inst:4'],law:['inst:3','inst:4','prod:4'],family:['inst:3','inst:4'],safety:['inst:3','inst:4','prod:4']}},
+ {id:'ineq',nm:'不平等与分化',note:'谁获益，谁承担代价。',
+   hits:{labor:['econ:3','life:4','inst:3'],health:['econ:2','life:3','inst:2'],edu:['life:3','econ:3','cult:2'],city:['life:3','econ:3'],law:['econ:1','econ:3'],family:['econ:3','life:3','life:4'],safety:['life:3','econ:3','inst:2']}},
+ {id:'meaning',nm:'意义与主体性',note:'人在这件事里还算不算主体。这一维度指向文化层。',
+   hits:{labor:['cult:2','cult:3','life:5'],health:['cult:2','cult:3'],edu:['cult:2','cult:3'],city:['cult:2','cult:3'],law:['cult:2','cult:3'],family:['cult:2','cult:3','life:4'],safety:['cult:2','cult:3']}},
+ {id:'infra',nm:'基础设施与依赖',note:'依赖什么，被什么卡住。',
+   hits:{labor:['prod:4','prod:5'],health:['prod:3','prod:4'],edu:['prod:3','prod:4'],city:['prod:3','prod:4'],law:['prod:3','prod:4'],family:['prod:3','prod:4'],safety:['prod:3','prod:4']}}
+];
+const MECH_MAX=2;
+
+
+let step=1, ver='main', dom=null, mechs=[];
+let tTarget=.34, t=.34;
+const pos={};
+
+
+const COLW=202,ROWH=58,NODEW=172,NODEH=54;
+const tree=document.getElementById('tree'),wires=document.getElementById('wires');
+const nodeEls={};
+CAPS.forEach(c=>{
+  const d=document.createElement('div');
+  d.className='node'; d.dataset.ainsPoint='cap:'+c.id;
+  d.style.left=(c.x*COLW)+'px';
+  d.style.top=(c.y*ROWH+8)+'px';
+  d.innerHTML='<div class="hd"><span class="nm">'+c.nm+'</span><span class="sb">'+c.sb+'</span></div>'+
+    '<div class="gate"><span></span><span></span>'+(c.auth!=null?'<span></span>':'')+'</div>'+
+    '<div class="st">尚未技术可行</div>';
+  tree.appendChild(d);
+  nodeEls[c.id]={box:d,st:d.querySelector('.st'),gates:d.querySelectorAll('.gate span')};
+});
+WIRES.forEach(([a,b])=>{
+  const ca=CAPS.find(c=>c.id===a),cb=CAPS.find(c=>c.id===b);
+  const x1=ca.x*COLW+NODEW,y1=ca.y*ROWH+8+NODEH/2;
+  const x2=cb.x*COLW,y2=cb.y*ROWH+8+NODEH/2;
+  const mx=(x1+x2)/2;
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d','M'+x1+' '+y1+'C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2);
+  p.setAttribute('fill','none');p.setAttribute('stroke','#e3e0d9');p.setAttribute('stroke-width','1.5');
+  p.dataset.to=b;
+  wires.appendChild(p);
+});
+
+
+const axis=document.getElementById('axis'),axisline=document.getElementById('axisline');
+const axlb=document.createElement('u');axlb.textContent='对应的文明水平';axis.appendChild(axlb);
+ERAS.forEach((e,i)=>{
+  const mid=(e.a+Math.min(e.b,1))/2;
+  const s=document.createElement('span');s.textContent=e.nm;s.dataset.ainsPoint='era:'+i;s.style.left=(mid*100)+'%';axis.appendChild(s);
+  if(i>0){const tk=document.createElement('i');tk.style.left=(e.a*100)+'%';axisline.appendChild(tk);}
+});
+
+
+const domsEl=document.getElementById('doms');
+DOM_ORDER.forEach(id=>{
+  const b=document.createElement('button');b.textContent=DOMAINS[id].nm;b.dataset.d=id;b.dataset.ainsPoint='domain:'+id;
+  b.onclick=()=>{dom=id;syncDoms();buildRows();};
+  domsEl.appendChild(b);
+});
+function syncDoms(){domsEl.querySelectorAll('button').forEach(b=>b.className=b.dataset.d===dom?'on':'');}
+
+
+const mechsEl=document.getElementById('mechs');
+MECHS.forEach(m=>{
+  const b=document.createElement('button');b.textContent=m.nm;b.dataset.m=m.id;b.dataset.ainsPoint='mech:'+m.id;
+  b.onclick=()=>{
+    const i=mechs.indexOf(m.id);
+    if(i>=0)mechs.splice(i,1);
+    else{mechs.push(m.id);if(mechs.length>MECH_MAX)mechs.shift();}
+    syncMechs();
+  };
+  mechsEl.appendChild(b);
+});
+function syncMechs(){
+  const full=mechs.length>=MECH_MAX;
+  mechsEl.querySelectorAll('button').forEach(b=>{
+    const on=mechs.includes(b.dataset.m);
+    b.className=on?'on':(full?'full':'');
+  });
+  const cn=document.getElementById('crossnote');
+  cn.innerHTML=mechs.map(id=>MECHS.find(m=>m.id===id).note).join('<br>');
+}
+
+
+document.querySelectorAll('.vbar button').forEach(b=>{
+  b.onclick=()=>{
+    ver=b.dataset.v;
+    document.querySelectorAll('.vbar button').forEach(x=>x.className=x.dataset.v===ver?'on':'');
+    document.getElementById('vnote').textContent=VERSIONS[ver].note;
+    buildRows();
+  };
+});
+
+
+const rowsEl=document.getElementById('rows');
+let rowRefs={};
+function buildRows(){
+  rowsEl.innerHTML='';rowRefs={};
+  const LY=VERSIONS[ver].ly;
+  LY.forEach(l=>{
+    if(pos[l.id]===undefined)pos[l.id]=Math.max(0,t-l.lag(t));
+    const r=document.createElement('div');r.className='row';
+    const nodes=(ver==='main'&&dom&&DOMAINS[dom].nodes[l.id])||[];
+    let stg='';
+    nodes.forEach((n,i)=>{stg+='<div class="stg" data-k="'+l.id+':'+i+'" style="left:'+(n[0]*100)+'%">'+n[1]+'</div>';});
+    r.innerHTML='<div class="lb">'+l.nm+'<em>'+l.sb+'</em></div>'+
+      '<div class="track"><div class="bar" style="background:'+l.c+'1f"></div>'+stg+
+      '<div class="dot" style="background:'+l.c+'"></div></div>'+
+      '<div class="rd"></div>';
+    r.querySelector('.lb').dataset.ainsPoint='layer:'+l.id;
+    rowsEl.appendChild(r);
+    rowRefs[l.id]={bar:r.querySelector('.bar'),dot:r.querySelector('.dot'),
+      rd:r.querySelector('.rd'),stgs:r.querySelectorAll('.stg')};
+  });
+  updQ();
+}
+function updQ(){
+  const q=document.getElementById('qline');
+  if(ver!=='main'){q.innerHTML='威廉姆森版没有阶段节点，只对照四层的滞后量。';return;}
+  if(!dom){q.innerHTML='先选一个领域，五层轨道上才会出现具体的阶段节点。';return;}
+  let s='机器能力如何一步步重组 <em>'+DOMAINS[dom].nm+'</em>？';
+  if(mechs.length)s+='　再看它的 '+mechs.map(id=>'<b>'+MECHS.find(m=>m.id===id).nm+'</b>').join(' 与 ')+' 后果。';
+  q.innerHTML=s;
+}
+buildRows();
+
+
+document.querySelectorAll('#steps button').forEach(b=>{
+  b.onclick=()=>{
+    step=+b.dataset.s;
+    document.querySelectorAll('#steps button').forEach(x=>x.className=(+x.dataset.s)<=step?'on':'');
+    document.getElementById('blkNav').className='blk'+(step>=2?'':' hide');
+    document.getElementById('blkMech').className='blk'+(step>=3?'':' hide');
+    document.getElementById('blkVer').style.display=step>=4?'':'none';
+    if(step<3){mechs=[];syncMechs();}
+    if(step<2){dom=null;syncDoms();}
+    else if(!dom){dom='edu';syncDoms();}
+    buildRows();
+  };
+});
+syncMechs();
+
+const slider=document.getElementById('slider');
+slider.addEventListener('input',()=>{tTarget=slider.value/1000;});
+
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  t+=(tTarget-t)*(1-Math.exp(-14*dt));
+  VERSIONS[ver].ly.forEach(l=>{
+    const target=Math.max(0,t-l.lag(t));
+    pos[l.id]+=(target-pos[l.id])*(1-Math.exp(-l.rate(t)*dt));
+  });
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function litSet(){
+  const s=new Set();
+  mechs.forEach(id=>{const h=MECHS.find(m=>m.id===id).hits[dom];if(h)h.forEach(k=>s.add(k));});
+  return s;
+}
+
+function render(){
+  const era=ERAS.find(e=>t>=e.a&&t<e.b)||ERAS[3];
+  document.getElementById('era').innerHTML=era.nm+' <small>t = '+t.toFixed(2)+'</small>';
+  slider.style.setProperty('--p',(tTarget*100)+'%');
+
+  CAPS.forEach(c=>{
+    const n=nodeEls[c.id];let cls,word,g;
+    if(t<c.feas){cls='';word='尚未技术可行';g=0;}
+    else if(t<c.econ){cls='s1';word='做得到，但还不值得用';g=1;}
+    else if(c.auth!=null&&t<c.auth){cls='s3';word=c.auth>1?'算得过账，授权在轴外':'算得过账，等授权放行';g=2;}
+    else if(c.auth!=null){cls='s4';word='已放行，仅低风险场景';g=3;}
+    else{cls='s2';word='已越过，值得用';g=2;}
+    n.box.className='node '+cls;
+    n.st.textContent=word;
+    const col=cls==='s4'?'#5c9c7c':cls==='s3'?'#c98684':cls==='s1'?'#85a8cf':'#d8ab4a';
+    n.gates.forEach((el,i)=>{el.style.background=i<g?col:'#e3e0d9';});
+    wires.querySelectorAll('path[data-to="'+c.id+'"]').forEach(p=>{
+      p.setAttribute('stroke',t>=c.econ?'#d8ab4a':(t>=c.feas?'#b8c9dd':'#e3e0d9'));
+    });
+  });
+
+  const lit=litSet(),front=t*100;
+  const fbar=document.getElementById('fbar');
+  fbar.style.left=front+'%';
+  VERSIONS[ver].ly.forEach(l=>{
+    const r=rowRefs[l.id];if(!r)return;
+    const p=pos[l.id];
+    r.bar.style.width=(p*100)+'%';
+    r.dot.style.left=(p*100)+'%';
+    r.rd.textContent='落后 '+(t-p).toFixed(3);
+    const nodes=(dom&&DOMAINS[dom].nodes[l.id])||[];
+    r.stgs.forEach(el=>{
+      const k=el.dataset.k, idx=+k.split(':')[1];
+      if(!nodes[idx])return;
+      const passed=p>=nodes[idx][0];
+      el.classList.toggle('lit',mechs.length>0&&lit.has(k));
+      el.style.opacity=passed?(mechs.length>0?(lit.has(k)?1:.3):.85):.25;
+    });
+  });
+
+  const LY=VERSIONS[ver].ly;
+  const arr=LY.map(l=>({nm:l.nm,g:t-pos[l.id]})).sort((a,b)=>a.g-b.g);
+  document.getElementById('summary').innerHTML=
+    '<b>此刻追得最紧的是'+arr[0].nm+'，最松的是'+arr[arr.length-1].nm+'。</b>'+
+    (ver==='main'
+      ?'五层共用同一个当前能力位置，各减自己的滞后量，所以右端点差这么远。'
+      :'换成威廉姆森的四层之后，横轴、能力解锁表、社会域、追问维度全部没动，只有这一列换了。');
+}
+const MODEL_VERSION = '胡璇版';
+const state = {get t(){return t;},get domain(){return dom || 'overview';},focus:false};
+DOMAINS.overview = {name:'全图'};
+for(const domainName of DOM_ORDER) DOMAINS[domainName].name = DOMAINS[domainName].nm;
+VERSIONS.main.name = '主版';
+VERSIONS.williamson.name = '威廉姆森版';
+
+function userTookOver(){}
+function targetOf(key){
+  const [kind,id,index] = key.split(':');
+  const node = {
+    cap: ()=>CAPS.find(item=>item.id===id)?.nm,
+    era: ()=>ERAS[Number(id)]?.nm,
+    domain: ()=>Object.hasOwn(DOMAINS,id) ? DOMAINS[id].name : '',
+    mech: ()=>MECHS.find(item=>item.id===id)?.nm,
+    layer: ()=>VERSIONS[ver].ly.find(item=>item.id===id)?.nm,
+    node: ()=>DOMAINS[dom]?.nodes[id]?.[Number(index)]?.[1],
+    global: ()=>'整体'
+  };
+  return {label:Object.hasOwn(node,kind) ? node[kind]() || key : key};
+}
+
+const branchView = new URLSearchParams(location.search);
+if(branchView.has('t')){
+  const position = Number(branchView.get('t'));
+  if(Number.isFinite(position) && position>=0 && position<=1){
+    slider.value = Math.round(position*1000);
+    tTarget = t = Number(slider.value)/1000;
+  }
+}
+if(branchView.get('v')==='williamson'){
+  document.querySelector('#steps [data-s="4"]').click();
+  document.querySelector('.vbar [data-v="williamson"]').click();
+}
+if(DOM_ORDER.includes(branchView.get('d'))){
+  if(step<2) document.querySelector('#steps [data-s="2"]').click();
+  document.querySelector('#doms [data-d="'+CSS.escape(branchView.get('d'))+'"]').click();
+}
+if(branchView.get('d')==='overview') { dom=null; syncDoms(); buildRows(); }
+
+function openModal(key){
+  const selector = key.startsWith('node:')
+    ? '[data-k="'+CSS.escape(key.slice(5))+'"]'
+    : '[data-ains-point="'+CSS.escape(key)+'"]';
+  const point = document.querySelector(selector);
+  if(!point) return;
+  point.setAttribute('data-ains-active', '');
+  point.scrollIntoView({block:'center',inline:'center'});
+}
+
+document.addEventListener('click', event=>{
+  if(!review.on) return;
+  const point = event.target.closest('[data-ains-point], .stg[data-k]');
+  if(!point) return;
+  event.preventDefault();
+  event.stopPropagation();
+  review.on = false;
+  openAnnotate(point.dataset.ainsPoint || 'node:'+point.dataset.k);
+}, true);
+document.addEventListener('keydown', event=>{
+  if(event.key!=='Escape') return;
+  if(annEl.open) annEl.close();
+  else if(!versionMenu.hidden) {setVersionMenu(false);versionPicker.focus();}
+  else if(review.on) {review.on=false;syncReviewBtn();}
+});
+
+const annEl = document.getElementById('ann');
+const btnReview = document.getElementById('btnReview');
+const review = { on: false };
+const annotationReview = document.getElementById('publicAnnotationReview');
+const annotationBar = document.getElementById('annotationBar');
+const targetLabel = document.getElementById('annotationTarget');
+const annotationTitle = document.getElementById('publicAnnotationTitle');
+const annotationContext = document.getElementById('publicAnnotationContext');
+const annotationForm = document.getElementById('publicAnnotationForm');
+const annotationBody = document.getElementById('publicAnnotationBody');
+const annotationSubmit = document.getElementById('publicAnnotationSubmit');
+const annotationStatus = document.getElementById('publicAnnotationStatus');
+const revision = document.querySelector('meta[name="ains-revision"]').content;
+const drafts = new Map();
+let annotation;
+let challengeId;
+let challengeToken = '';
+let turnstileReady;
+
+function syncReviewBtn(){
+  btnReview.setAttribute('aria-pressed', String(review.on));
+  annotationBar.classList.toggle('picking', review.on);
+  targetLabel.textContent = review.on ? '点图定位 · 取消' : (annotation?.target === 'global' ? '定位' : annotation?.label || '定位');
+}
+
+function annotationLink(item){
+  const url = new URL('/versions/' + encodeURIComponent(item.revision) + '/', location.origin);
+  if(item.theory !== 'main') url.searchParams.set('v', item.theory);
+  url.searchParams.set('d', item.domain);
+  url.searchParams.set('t', item.t);
+  if(item.focus) url.searchParams.set('f', '1');
+  if(item.target !== 'global') url.searchParams.set('point', item.target);
+  return url;
+}
+
+function loadTurnstile(){
+  if(turnstileReady) return turnstileReady;
+  turnstileReady = new Promise((resolve, reject)=>{
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.onload = resolve;
+    script.onerror = () => { script.remove(); turnstileReady = null; reject(); };
+    document.head.append(script);
+  });
+  return turnstileReady;
+}
+
+function clearChallenge(){
+  challengeToken = '';
+  annotationSubmit.disabled = true;
+  if(challengeId !== undefined){
+    window.turnstile.remove(challengeId);
+    challengeId = undefined;
+  }
+}
+
+function selectAnnotation(key, carryDraft = false){
+  const target = targetOf(key);
+  const draftKey = [ver, state.domain, key].join('/');
+  const item = {
+    id: drafts.get(draftKey)?.id || crypto.randomUUID(), revision,
+    theory: ver, domain: state.domain, target: key, label: target.label,
+    t: state.t.toFixed(3), focus: state.focus, draftKey
+  };
+  const carry = carryDraft && annotation?.draftKey !== draftKey ? annotationBody.value : '';
+  if(carry && annotation) drafts.delete(annotation.draftKey);
+  annotation = item;
+  annotationTitle.textContent = target.label;
+  annotationContext.textContent = VERSIONS[ver].name + ' · ' + DOMAINS[state.domain].name + ' · ' + MODEL_VERSION;
+  annotationBody.value = [drafts.get(draftKey)?.body, carry].filter(Boolean).join('\n');
+  saveAnnotationDraft();
+  syncReviewBtn();
+}
+
+function openAnnotate(key){
+  if(annEl.open) annEl.close();
+  selectAnnotation(key, true);
+  annotationBody.focus();
+}
+
+function revealReview(){
+  if(annEl.open) return;
+  const item = annotation;
+  annotationStatus.textContent = '';
+  clearChallenge();
+  annEl.show();
+  loadTurnstile().then(()=>{
+    if(!annEl.open || annotation !== item) return;
+    challengeId = window.turnstile.render('#publicAnnotationChallenge', {
+      sitekey: '0x4AAAAAAGZYj6DD1bTJKny-', action: 'annotation',
+      callback(token){ challengeToken = token; annotationSubmit.disabled = Boolean(recording || transcribing); },
+      'expired-callback'(){ challengeToken = ''; annotationSubmit.disabled = true; },
+      'error-callback'(){ annotationStatus.textContent = '人机验证加载失败，请关闭后重开批注。'; }
+    });
+  }).catch(()=>{ if(annotation === item) annotationStatus.textContent = '人机验证加载失败，请关闭后重开批注。'; });
+}
+
+annEl.addEventListener('close', ()=>{
+  clearChallenge();
+  if(recording) stopRecording(recording, false);
+});
+function saveAnnotationDraft(){
+  const body = annotationBody.value;
+  if(body) drafts.set(annotation.draftKey, {id: annotation.id, body});
+  else drafts.delete(annotation.draftKey);
+  annotationReview.disabled = !body.trim();
+  annotationBody.style.height = '';
+  if(body) annotationBody.style.height = Math.max(44, annotationBody.scrollHeight) + 'px';
+}
+annotationBody.addEventListener('input', saveAnnotationDraft);
+annotationBody.addEventListener('focus', userTookOver);
+annotationReview.addEventListener('click', revealReview);
+if(window.ResizeObserver) new ResizeObserver(()=>{
+  document.documentElement.style.setProperty('--ains-bar-height', annotationBar.offsetHeight + 'px');
+}).observe(annotationBar);
+if(window.visualViewport){
+  function alignAnnotationDock(){
+    const viewport = window.visualViewport;
+    const offset = viewport.scale === 1 ? Math.max(0, innerHeight - viewport.height - viewport.offsetTop) : 0;
+    document.documentElement.style.setProperty('--ains-keyboard-offset', offset + 'px');
+  }
+  visualViewport.addEventListener('resize', alignAnnotationDock);
+  visualViewport.addEventListener('scroll', alignAnnotationDock);
+}
+document.getElementById('publicAnnotationCopy').addEventListener('click', async ()=>{
+  try{
+    await navigator.clipboard.writeText(annotationLink(annotation).href);
+    annotationStatus.textContent = '定位链接已复制。';
+  }catch{ annotationStatus.textContent = annotationLink(annotation).href; }
+});
+annotationForm.addEventListener('submit', async event=>{
+  event.preventDefault();
+  const item = annotation;
+  const body = annotationBody.value.trim();
+  if(!body || !challengeToken || recording || transcribing) return;
+  annotationSubmit.disabled = true;
+  annotationStatus.textContent = '提交中…';
+  try{
+    const response = await fetch('/api/annotations', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({...item, body, view: annotationLink(item).pathname + annotationLink(item).search, token: challengeToken})
+    });
+    const result = await response.json();
+    if(!response.ok) throw new Error(result.error);
+    drafts.delete(item.draftKey);
+    if(annotation !== item || !annEl.open) return;
+    annotationBody.value = '';
+    annotation = {...item, id: crypto.randomUUID()};
+    saveAnnotationDraft();
+    annotationStatus.textContent = '已提交，谢谢。';
+  }catch(error){
+    if(annotation === item && annEl.open){
+      annotationStatus.textContent = error.message || '提交失败，请重试。';
+    }
+  }finally{
+    if(annEl.open && annotation?.draftKey === item.draftKey && challengeId !== undefined){
+      challengeToken = '';
+      updateVoiceControls();
+      window.turnstile.reset(challengeId);
+    }
+  }
+});
+
+const voiceButton = document.getElementById('publicAnnotationVoice');
+const voiceAvailable = navigator.mediaDevices?.getUserMedia && window.MediaRecorder &&
+  window.AudioContext && window.OfflineAudioContext;
+let recording;
+let transcribing = false;
+
+function updateVoiceControls(){
+  voiceButton.disabled = transcribing;
+  const label = recording ? '结束录音' : '开始录音';
+  voiceButton.setAttribute('aria-label', label);
+  voiceButton.title = label;
+  voiceButton.setAttribute('aria-pressed', String(Boolean(recording)));
+  annotationSubmit.disabled = !challengeToken || Boolean(recording || transcribing);
+}
+
+function stopRecording(session, useAudio){
+  session.useAudio = useAudio;
+  clearTimeout(session.timeout);
+  if(session.recorder.state !== 'inactive') session.recorder.stop();
+  session.stream.getTracks().forEach(track=>track.stop());
+  if(recording === session) recording = undefined;
+  updateVoiceControls();
+}
+
+async function asWav(blob){
+  const decoder = new AudioContext();
+  try{
+    const decoded = await decoder.decodeAudioData(await blob.arrayBuffer());
+    const rate = 16000;
+    const length = Math.min(rate * 30, Math.ceil(decoded.duration * rate));
+    const offline = new OfflineAudioContext(1, length, rate);
+    const source = offline.createBufferSource();
+    source.buffer = decoded;
+    source.connect(offline.destination);
+    source.start();
+    const data = (await offline.startRendering()).getChannelData(0);
+    const wav = new DataView(new ArrayBuffer(44 + data.length * 2));
+    wav.setUint32(0, 0x52494646);
+    wav.setUint32(4, 36 + data.length * 2, true);
+    wav.setUint32(8, 0x57415645);
+    wav.setUint32(12, 0x666d7420);
+    wav.setUint32(16, 16, true);
+    wav.setUint16(20, 1, true);
+    wav.setUint16(22, 1, true);
+    wav.setUint32(24, rate, true);
+    wav.setUint32(28, rate * 2, true);
+    wav.setUint16(32, 2, true);
+    wav.setUint16(34, 16, true);
+    wav.setUint32(36, 0x64617461);
+    wav.setUint32(40, data.length * 2, true);
+    for(let index = 0; index < data.length; index++){
+      const value = Math.max(-1, Math.min(1, data[index]));
+      wav.setInt16(44 + index * 2, value < 0 ? value * 32768 : value * 32767, true);
+    }
+    return new Blob([wav], {type:'audio/wav'});
+  }finally{
+    await decoder.close();
+  }
+}
+
+async function insertTranscript(session){
+  if(!session.useAudio || !annEl.open || annotation !== session.item) return;
+  if(!challengeToken){
+    annotationStatus.textContent = '请重新完成人机验证后录音。';
+    return;
+  }
+  const token = challengeToken;
+  challengeToken = '';
+  transcribing = true;
+  updateVoiceControls();
+  annotationStatus.textContent = '正在转写…';
+  try{
+    const audio = await asWav(new Blob(session.chunks,{type: session.recorder.mimeType}));
+    if(!annEl.open || annotation !== session.item) return;
+    const response = await fetch('/api/transcribe', {
+      method:'POST', headers:{'X-Turnstile-Token':token}, body:audio
+    });
+    const result = await response.json();
+    if(!response.ok) throw new Error(result.error);
+    if(annEl.open && annotation === session.item){
+      annotationBody.value = [annotationBody.value.trim(), result.text].filter(Boolean).join('\n').slice(0, 3000);
+      annotationBody.dispatchEvent(new Event('input'));
+      annotationStatus.textContent = '转写完成。核对文字后再提交。';
+      annotationBody.focus();
+    }
+  }catch(error){
+    if(annEl.open && annotation === session.item) annotationStatus.textContent = error.message || '转写失败，仍可输入文字。';
+  }finally{
+    transcribing = false;
+    if(annEl.open && annotation === session.item && challengeId !== undefined) window.turnstile.reset(challengeId);
+    updateVoiceControls();
+  }
+}
+
+if(voiceAvailable){
+  voiceButton.hidden = false;
+  voiceButton.addEventListener('click', async ()=>{
+    if(recording){
+      stopRecording(recording, true);
+      return;
+    }
+    revealReview();
+    if(!challengeToken){
+      annotationStatus.textContent = '请完成人机验证，再点麦克风开始录音。';
+      return;
+    }
+    const item = annotation;
+    voiceButton.disabled = true;
+    let stream;
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      if(!annEl.open || annotation !== item){
+        stream.getTracks().forEach(track=>track.stop());
+        return;
+      }
+      const recorder = new MediaRecorder(stream);
+      const session = {stream, recorder, item, chunks:[], useAudio:false};
+      recorder.addEventListener('dataavailable', event=>{ if(event.data.size) session.chunks.push(event.data); });
+      recorder.addEventListener('stop', ()=>insertTranscript(session), {once:true});
+      recorder.start();
+      recording = session;
+      session.timeout = setTimeout(()=>stopRecording(session, true), 30_000);
+      annotationStatus.textContent = '正在录音，最长 30 秒。';
+    }catch{
+      stream?.getTracks().forEach(track=>track.stop());
+      if(annEl.open && annotation === item) annotationStatus.textContent = '无法使用麦克风，仍可输入文字。';
+    }finally{
+      updateVoiceControls();
+    }
+  });
+}
+
+btnReview.addEventListener('click', ()=>{
+  userTookOver();
+  if(annEl.open) annEl.close();
+  review.on = !review.on;
+  syncReviewBtn();
+});
+document.getElementById('mAnnotate')?.addEventListener('click', ()=>{
+  if(!modalKey) return;
+  closeModal();
+  openAnnotate(modalKey);
+});
+
+const versionPicker = document.getElementById('publishedVersionPicker');
+const versionMenu = document.getElementById('publishedVersionMenu');
+const versionLabel = document.getElementById('publicVersion');
+function setVersionMenu(open){
+  versionPicker.setAttribute('aria-expanded', String(open));
+  versionMenu.hidden = !open;
+}
+versionPicker.addEventListener('click', ()=>{ userTookOver(); setVersionMenu(versionMenu.hidden); });
+document.addEventListener('click', event=>{
+  if(!event.target.closest('#publishedVersions')) setVersionMenu(false);
+});
+function renderVersions(versions){
+  const active = versions.find(version=>version.revision === revision);
+  versionLabel.textContent = active?.name || MODEL_VERSION;
+  versionPicker.classList.toggle('alt', Boolean(active && active.path !== '/'));
+  versionMenu.replaceChildren();
+  for(const version of versions){
+    const url = new URL(version.path, location.origin);
+    if(url.origin !== location.origin) continue;
+    const isActive = version === active;
+    const item = document.createElement(isActive ? 'span' : 'a');
+    item.textContent = version.name;
+    if(isActive) item.setAttribute('aria-current', 'page');
+    else item.href = url.pathname;
+    versionMenu.append(item);
+  }
+  if(versions.length === 1){
+    const note = document.createElement('p');
+    note.textContent = '暂无其他已发布版本。';
+    versionMenu.append(note);
+  }
+  const guide = document.createElement('a');
+  guide.className = 'vguide';
+  guide.href = '/guide/';
+  guide.textContent = '共创指南';
+  versionMenu.append(guide);
+}
+renderVersions([{name:'主线版 · ' + MODEL_VERSION, path:'/', revision}]);
+fetch('/versions.json').then(response=>response.ok ? response.json() : []).then(versions=>{
+  if(Array.isArray(versions) && versions.length) renderVersions(versions);
+}).catch(()=>{});
+
+function openAnnotationLink(){
+  const key = new URLSearchParams(location.search).get('point');
+  if(!key || !/^[a-z0-9_:-]{1,120}$/i.test(key)) return;
+  try{ openModal(key); }catch(_){   }
+}
+
+
+selectAnnotation('global');
+openAnnotationLink();
+</script>
+</body>
+</html>
